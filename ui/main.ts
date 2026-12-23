@@ -1,5 +1,6 @@
 /**
  * @see https://v2.tauri.app/develop/calling-rust/
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code
  */
 import { invoke } from "@tauri-apps/api/core";
 
@@ -41,6 +42,7 @@ const welcome = find("welcome");
 const welcomeText = find("welcome-text");
 const welcomeAction = find<HTMLButtonElement>("welcome-action");
 const message = find("message");
+const open = find<HTMLButtonElement>("open");
 const update = find<HTMLButtonElement>("update");
 const signOut = find<HTMLButtonElement>("sign-out");
 
@@ -61,6 +63,7 @@ function showWelcome(
   welcomeText.textContent = text;
   welcomeAction.textContent = label;
   welcomeAction.onclick = () => void run(action);
+  welcomeAction.focus();
 }
 
 /** Offers to sign in. */
@@ -99,6 +102,9 @@ function showTeams(teams: Team[]): void {
   welcome.hidden = true;
   entry.hidden = false;
   title.focus();
+  if (teams.length > 1) {
+    showMessage("↑ ↓ choose the team");
+  }
 }
 
 /**
@@ -146,7 +152,7 @@ entry.addEventListener("submit", (event) => {
   });
 });
 
-find("open").addEventListener("click", () => {
+open.addEventListener("click", () => {
   void run(() => invoke("open_website", { teamId: team.value || null }));
 });
 
@@ -165,14 +171,30 @@ signOut.addEventListener("click", () => {
   });
 });
 
+title.addEventListener("keydown", (event) => {
+  const steps: Record<string, number> = { ArrowUp: -1, ArrowDown: 1 };
+  const step = steps[event.key];
+  if (step && !event.isComposing) {
+    event.preventDefault();
+    const count = team.options.length;
+    team.selectedIndex = (team.selectedIndex + step + count) % count;
+  }
+});
+
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     void invoke("dismiss");
+  } else if (event.metaKey && event.code === "KeyO") {
+    event.preventDefault();
+    open.click();
+  } else if (event.metaKey && event.code === "KeyU" && !update.hidden) {
+    event.preventDefault();
+    update.click();
   }
 });
 
 window.addEventListener("focus", () => {
-  title.focus();
+  (welcome.hidden ? title : welcomeAction).focus();
   if (welcome.hidden || signOut.hidden === false) {
     void run(refresh);
   }
