@@ -2,6 +2,7 @@
 name = "kolas"
 version = "0.1.0"
 description = "Writes tasks to Kolas with a global shortcut"
+license = "Apache-2.0"
 edition = "2024"
 
 [[bin]]
