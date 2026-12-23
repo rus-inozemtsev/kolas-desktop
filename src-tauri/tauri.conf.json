@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kolas",
+  "version": "../package.json",
+  "identifier": "by.plotno.kolas",
+  "build": {
+    "beforeDevCommand": "bun run build",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Kolas",
+        "width": 520,
+        "height": 250,
+        "resizable": false,
+        "maximizable": false,
+        "fullscreen": false,
+        "center": true,
+        "visibleOnAllWorkspaces": true,
+        "backgroundColor": "#fff7ed"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["app", "dmg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJEOTI0OEM2QzRCMDdBM0UKUldRK2VyREV4a2lTdlUrUkNoT01ZZUJsZ25vNFBhQ3RKZjVqSUlvOUFhYzMwWVZHSWpKUUFmUysK",
+      "endpoints": [
+        "https://github.com/rus-inozemtsev/kolas-desktop/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

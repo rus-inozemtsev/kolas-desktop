@@ -1,0 +1,44 @@
+# Kolas for Mac
+
+A small app that writes a task down in [Kolas](https://github.com/rus-inozemtsev/kolas) from anywhere. It is built with [Tauri](https://v2.tauri.app). Everything else is on the website: <https://kolas.plotno.by>.
+
+## Use
+
+Press `⌃⌥⌘K` in any app, write the task, choose the team and press Return. The window disappears and the previous app gets the focus back. Escape hides the window at any time.
+
+Closing the window does not quit the app: it stays in the Dock and in the menu bar, and the shortcut keeps working. To quit, use the menu.
+
+The app signs in through the system browser with OAuth and PKCE. The refresh token is in the keychain. When a new version is out, the Update button appears in the window.
+
+## Development
+
+```bash
+bun install
+bun tauri dev
+```
+
+`KOLAS_URL` and `KOLAS_AUTH_URL` set other addresses of the services when the app is built.
+
+`bun icons` generates the icons from the ornament in `scripts/icons.ts`.
+
+## Checks
+
+`bun install` sets up a pre-commit hook that checks the scripts and the window with the tools of Bun and the format of the Rust code. Run the same checks by hand:
+
+```bash
+bun run check
+```
+
+Run in `src-tauri`:
+
+```bash
+cargo clippy --all-targets -- -D warnings && cargo test
+```
+
+## Release
+
+The release uses the Developer ID certificate in the login keychain and the variables `APPLE_SIGNING_IDENTITY`, `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_PATH`, `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` from `~/.tauri/kolas-desktop.env`. The last two sign the updates. Installed apps accept only updates with this key, so keep a copy of it.
+
+1. Change `version` in `package.json` and in `src-tauri/Cargo.toml` and commit it.
+2. Run `bun release:build`. It builds, signs and notarizes the app.
+3. Run `bun release:publish`. It creates the release on GitHub, and installed apps find it there.
