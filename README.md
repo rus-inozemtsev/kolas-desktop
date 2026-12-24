@@ -23,6 +23,8 @@ The settings change the global shortcut and the launch at login. The app remembe
 
 Closing the window does not quit the app: it stays in the Dock and in the menu bar, and the shortcut keeps working. To quit, use the menu.
 
+When the app runs from the disk image, it offers to move itself to Applications. After that it offers to move the disk image to the Trash.
+
 The first task asks the user to sign in. The app does it through the system browser with OAuth and PKCE. The refresh token is in the keychain. When a new version is out, the window shows a button that installs it.
 
 ## Development

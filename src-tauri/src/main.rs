@@ -9,6 +9,7 @@ mod callback;
 mod config;
 mod error;
 mod http;
+mod installer;
 mod keychain;
 mod shortcut;
 mod tasks;
@@ -16,7 +17,7 @@ mod tray;
 mod updates;
 mod window;
 
-use std::process::Command;
+use std::process::{self, Command};
 
 use tauri::{AppHandle, RunEvent, WindowEvent, generate_handler};
 use tauri_plugin_autostart::MacosLauncher;
@@ -26,6 +27,9 @@ use crate::{error::AppError, tasks::Team};
 
 /// Argument with which the system starts the app at login.
 const LOGIN_ARGUMENT: &str = "--login";
+
+/// Language of the interface.
+const LANGUAGE: &str = "en";
 
 /// Opens an address in the default browser.
 fn open_url(url: &str) -> Result<(), AppError> {
@@ -125,10 +129,14 @@ fn main() {
         })
         .setup(|app| {
             let app = app.handle();
+            if installer::move_to_applications(app, LANGUAGE) {
+                process::exit(0);
+            }
             shortcut::start(app);
             tray::create(app)?;
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 window::show(app);
+                installer::offer_removal(app, LANGUAGE);
             }
             Ok(())
         })
