@@ -2,7 +2,7 @@
 name = "kolas"
 version = "0.4.2"
 description = "Task manager Kolas for Mac"
-license = "Apache-2.0"
+license = "LicenseRef-PolyForm-Strict-1.0.0"
 edition = "2024"
 
 [[bin]]
