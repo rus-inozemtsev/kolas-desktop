@@ -122,7 +122,7 @@ function focusView(): void {
   if (!settings.hidden) {
     shortcut.focus();
   } else if (!keys.hidden) {
-    keys.querySelector("button")?.focus();
+    keys.querySelector<HTMLElement>(".list")?.focus();
   } else {
     (entry.hidden ? start : title).focus();
   }

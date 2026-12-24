@@ -12,10 +12,11 @@
       <button
         id="open-settings"
         type="button"
-        class="link"
+        class="ui-button ui-button-quiet"
         aria-keyshortcuts="Meta+Comma"
       >
-        <span data-text="settings"></span> <kbd aria-hidden="true">⌘,</kbd>
+        <span data-text="settings"></span>
+        <kbd class="ui-key" aria-hidden="true">⌘,</kbd>
       </button>
     </header>
     <main id="home" class="view">
@@ -34,11 +35,12 @@
           <span id="team-field" hidden>
             <span id="initial" aria-hidden="true"></span>
             <select id="team" data-label="team"></select>
-            <kbd id="team-keys" aria-hidden="true">↑↓</kbd>
+            <kbd class="ui-key" id="team-keys" aria-hidden="true">↑↓</kbd>
           </span>
           <p id="message" role="status"></p>
-          <button id="add" type="submit" class="primary">
-            <span data-text="add"></span> <kbd aria-hidden="true">↩</kbd>
+          <button id="add" type="submit" class="ui-button ui-button-primary">
+            <span data-text="add"></span>
+            <kbd class="ui-key" aria-hidden="true">↩</kbd>
           </button>
         </div>
       </form>
@@ -46,7 +48,11 @@
         <h1 id="welcome-title"></h1>
         <p id="welcome-text"></p>
         <div class="actions">
-          <button id="start" type="button" class="primary"></button>
+          <button
+            id="start"
+            type="button"
+            class="ui-button ui-button-primary"
+          ></button>
           <p id="welcome-message" role="status"></p>
         </div>
       </section>
@@ -55,10 +61,11 @@
         <button
           id="open"
           type="button"
-          class="link"
+          class="ui-button ui-button-quiet"
           aria-keyshortcuts="Meta+Shift+O"
         >
-          <span data-text="openBoard"></span> <kbd aria-hidden="true">⇧⌘O</kbd>
+          <span data-text="openBoard"></span>
+          <kbd class="ui-key" aria-hidden="true">⇧⌘O</kbd>
         </button>
       </footer>
     </main>
@@ -66,18 +73,22 @@
       <div class="list">
         <div class="setting">
           <span data-text="newTaskAnywhere"></span>
-          <button id="shortcut" type="button" class="secondary"></button>
+          <button
+            id="shortcut"
+            type="button"
+            class="ui-button ui-button-secondary"
+          ></button>
         </div>
         <label class="setting">
           <span data-text="launchAtLogin"></span>
-          <input id="autostart" type="checkbox" />
+          <input id="autostart" type="checkbox" class="ui-checkbox" />
         </label>
         <div class="setting">
           <span id="account"></span>
           <button
             id="toggle-account"
             type="button"
-            class="secondary"
+            class="ui-button ui-button-secondary"
             aria-keyshortcuts="Meta+Shift+L"
           ></button>
         </div>
@@ -86,78 +97,83 @@
           <button
             id="open-docs"
             type="button"
-            class="link"
+            class="ui-button ui-button-quiet"
             data-text="docs"
           ></button>
           <button
             id="check-updates"
             type="button"
-            class="secondary"
+            class="ui-button ui-button-secondary"
             data-text="checkUpdates"
           ></button>
         </div>
       </div>
       <footer>
-        <button type="button" class="primary" data-close>
-          <span data-text="done"></span> <kbd aria-hidden="true">Esc</kbd>
+        <button type="button" class="ui-button ui-button-primary" data-close>
+          <span data-text="done"></span>
+          <kbd class="ui-key" aria-hidden="true">Esc</kbd>
         </button>
         <p id="settings-message" role="status"></p>
         <button
           id="open-keys"
           type="button"
-          class="link"
+          class="ui-button ui-button-quiet"
           aria-keyshortcuts="Meta+Slash"
         >
-          <span data-text="keys"></span> <kbd aria-hidden="true">⌘/</kbd>
+          <span data-text="keys"></span>
+          <kbd class="ui-key" aria-hidden="true">⌘/</kbd>
         </button>
       </footer>
     </section>
     <section id="keys" class="view" data-label="keys" hidden>
-      <dl class="list">
-        <div>
-          <dt data-text="newTask"></dt>
-          <dd><kbd>⌘N</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="fromAnyWindow"></dt>
-          <dd><kbd id="global-key"></kbd></dd>
-        </div>
-        <div>
-          <dt data-text="addTask"></dt>
-          <dd><kbd>↩</kbd> <kbd>⌘↩</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="chooseTeam"></dt>
-          <dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="openBoard"></dt>
-          <dd><kbd>⇧⌘O</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="settings"></dt>
-          <dd><kbd>⌘,</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="switchAccount"></dt>
-          <dd><kbd>⇧⌘L</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="installUpdate"></dt>
-          <dd><kbd>⌘U</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="closeOrHide"></dt>
-          <dd><kbd>Esc</kbd></dd>
-        </div>
-        <div>
-          <dt data-text="keys"></dt>
-          <dd><kbd>?</kbd> <kbd>⌘/</kbd></dd>
-        </div>
-      </dl>
+      <div class="list" tabindex="0">
+        <dl class="ui-keys">
+          <div>
+            <dt><kbd class="ui-key">⌘N</kbd></dt>
+            <dd data-text="newTask"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key" id="global-key"></kbd></dt>
+            <dd data-text="fromAnyWindow"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">⇧⌘O</kbd></dt>
+            <dd data-text="openBoard"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">↩</kbd> <kbd class="ui-key">⌘↩</kbd></dt>
+            <dd data-text="addTask"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">↑</kbd> <kbd class="ui-key">↓</kbd></dt>
+            <dd data-text="chooseTeam"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">Esc</kbd></dt>
+            <dd data-text="closeOrHide"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">⌘,</kbd></dt>
+            <dd data-text="settings"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">⇧⌘L</kbd></dt>
+            <dd data-text="switchAccount"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">⌘U</kbd></dt>
+            <dd data-text="installUpdate"></dd>
+          </div>
+          <div>
+            <dt><kbd class="ui-key">?</kbd> <kbd class="ui-key">⌘/</kbd></dt>
+            <dd data-text="keys"></dd>
+          </div>
+        </dl>
+      </div>
       <footer>
-        <button type="button" class="primary" data-close>
-          <span data-text="done"></span> <kbd aria-hidden="true">Esc</kbd>
+        <button type="button" class="ui-button ui-button-primary" data-close>
+          <span data-text="done"></span>
+          <kbd class="ui-key" aria-hidden="true">Esc</kbd>
         </button>
       </footer>
     </section>
