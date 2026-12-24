@@ -25,7 +25,7 @@ pub fn build_item(
 /// Opens the documentation in the default browser.
 fn open_docs(_app: &AppHandle) {
     if let Err(error) = open_url(config::DOCS_URL) {
-        eprintln!("Failed to open the documentation: {error}");
+        eprintln!("Failed to open the documentation: {error:?}");
     }
 }
 

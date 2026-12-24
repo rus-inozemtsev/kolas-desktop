@@ -35,6 +35,9 @@ const ACTION_PATH: &str = "/app/desktop/";
 /// Interval between the checks of the access token.
 const TOKEN_INTERVAL: Duration = Duration::from_secs(30);
 
+/// Cookie in which the website keeps the language of the user.
+const LANGUAGE_COOKIE: &str = "language";
+
 /// Shortest time between two sign-ins that the website requests.
 const RENEWAL_INTERVAL: Duration = Duration::from_secs(10);
 
@@ -149,6 +152,28 @@ fn save_token(app: &AppHandle) -> Result<(), AppError> {
         *saved = Some(token);
     }
     Ok(())
+}
+
+/// Tells whether a cookie of a domain belongs to the website.
+fn is_site_domain(domain: &str) -> bool {
+    let site = site();
+    let host = site.host_str().unwrap_or_default();
+    let domain = domain.trim_start_matches('.');
+    host == domain
+        || host
+            .strip_suffix(domain)
+            .is_some_and(|rest| rest.ends_with('.'))
+}
+
+/// Returns the language that the user chose on the board, if there is one.
+pub fn language(app: &AppHandle) -> Option<String> {
+    let cookies = app.get_webview_window(window::LABEL)?.cookies().ok()?;
+    cookies
+        .iter()
+        .find(|cookie| {
+            cookie.name() == LANGUAGE_COOKIE && cookie.domain().is_some_and(is_site_domain)
+        })
+        .map(|cookie| cookie.value().to_owned())
 }
 
 /// Runs a script in the page.
@@ -381,6 +406,18 @@ mod tests {
             react_to("/app/desktop/settings"),
             Decision::Action("settings".into())
         );
+    }
+
+    #[test]
+    fn accepts_only_the_domains_of_the_website() {
+        let site = site();
+        let host = site.host_str().unwrap();
+        assert!(is_site_domain(host));
+        if let Some((_, parent)) = host.split_once('.') {
+            assert!(is_site_domain(&format!(".{parent}")));
+        }
+        assert!(!is_site_domain("example.com"));
+        assert!(!is_site_domain(&host[1..]));
     }
 
     #[test]

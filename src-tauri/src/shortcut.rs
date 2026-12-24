@@ -131,22 +131,22 @@ pub fn current_label(app: &AppHandle) -> String {
 /// - checks the new shortcut
 /// - registers it and releases the previous one
 /// - saves it and shows it in the menu
-/// - returns the text of the error if the shortcut is not allowed or is taken
-pub fn change(app: &AppHandle, text: &str) -> Result<(), String> {
-    let next = parse(text).ok_or("Use at least two of ⌃⌥⇧⌘ with a letter or a digit.")?;
+/// - returns an error if the shortcut is not allowed or is taken
+pub fn change(app: &AppHandle, text: &str) -> Result<(), AppError> {
+    let next = parse(text).ok_or(AppError::ShortcutInvalid)?;
     let state = app.state::<CurrentShortcut>();
     let mut current = state.0.lock().unwrap();
     if app.global_shortcut().is_registered(next) {
         return Ok(());
     }
-    register(app, next).map_err(|_| "Another app uses this shortcut.")?;
+    register(app, next).map_err(|_| AppError::ShortcutTaken)?;
     if let Err(error) = app.global_shortcut().unregister(*current) {
         eprintln!("Failed to release the shortcut {}: {error}", *current);
     }
     *current = next;
     drop(current);
     tray::refresh(app);
-    store(app, next).map_err(|error| error.to_string())
+    store(app, next)
 }
 
 #[cfg(test)]

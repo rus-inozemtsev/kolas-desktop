@@ -15,7 +15,7 @@
         class="link"
         aria-keyshortcuts="Meta+Comma"
       >
-        Settings <kbd aria-hidden="true">⌘,</kbd>
+        <span data-text="settings"></span> <kbd aria-hidden="true">⌘,</kbd>
       </button>
     </header>
     <main id="home" class="view">
@@ -26,19 +26,19 @@
           maxlength="500"
           pattern=".*\S.*"
           autocomplete="off"
-          placeholder="What needs to be done?"
-          aria-label="New task"
+          data-placeholder="titleHint"
+          data-label="newTask"
           autofocus
         />
         <div class="actions">
           <span id="team-field" hidden>
             <span id="initial" aria-hidden="true"></span>
-            <select id="team" aria-label="Team"></select>
+            <select id="team" data-label="team"></select>
             <kbd id="team-keys" aria-hidden="true">↑↓</kbd>
           </span>
           <p id="message" role="status"></p>
           <button id="add" type="submit" class="primary">
-            Add <kbd aria-hidden="true">↩</kbd>
+            <span data-text="add"></span> <kbd aria-hidden="true">↩</kbd>
           </button>
         </div>
       </form>
@@ -67,18 +67,18 @@
           class="link"
           aria-keyshortcuts="Meta+Shift+O"
         >
-          Open the board <kbd aria-hidden="true">⇧⌘O</kbd>
+          <span data-text="openBoard"></span> <kbd aria-hidden="true">⇧⌘O</kbd>
         </button>
       </footer>
     </main>
-    <section id="settings" class="view" aria-label="Settings" hidden>
+    <section id="settings" class="view" data-label="settings" hidden>
       <div class="list">
         <div class="setting">
-          <span>New task from any window</span>
+          <span data-text="newTaskAnywhere"></span>
           <button id="shortcut" type="button" class="secondary"></button>
         </div>
         <label class="setting">
-          <span>Launch at login</span>
+          <span data-text="launchAtLogin"></span>
           <input id="autostart" type="checkbox" />
         </label>
         <div class="setting">
@@ -92,17 +92,23 @@
         </div>
         <div class="setting">
           <span id="version"></span>
-          <button id="open-docs" type="button" class="link">
-            Documentation
-          </button>
-          <button id="check-updates" type="button" class="secondary">
-            Check for updates
-          </button>
+          <button
+            id="open-docs"
+            type="button"
+            class="link"
+            data-text="docs"
+          ></button>
+          <button
+            id="check-updates"
+            type="button"
+            class="secondary"
+            data-text="checkUpdates"
+          ></button>
         </div>
       </div>
       <footer>
         <button type="button" class="primary" data-close>
-          Done <kbd aria-hidden="true">Esc</kbd>
+          <span data-text="done"></span> <kbd aria-hidden="true">Esc</kbd>
         </button>
         <p id="settings-message" role="status"></p>
         <button
@@ -111,56 +117,56 @@
           class="link"
           aria-keyshortcuts="Meta+Slash"
         >
-          Keys <kbd aria-hidden="true">⌘/</kbd>
+          <span data-text="keys"></span> <kbd aria-hidden="true">⌘/</kbd>
         </button>
       </footer>
     </section>
-    <section id="keys" class="view" aria-label="Keys" hidden>
+    <section id="keys" class="view" data-label="keys" hidden>
       <dl class="list">
         <div>
-          <dt>New task</dt>
+          <dt data-text="newTask"></dt>
           <dd><kbd>⌘N</kbd></dd>
         </div>
         <div>
-          <dt>From any window</dt>
+          <dt data-text="fromAnyWindow"></dt>
           <dd><kbd id="global-key"></kbd></dd>
         </div>
         <div>
-          <dt>Add the task</dt>
+          <dt data-text="addTask"></dt>
           <dd><kbd>↩</kbd> <kbd>⌘↩</kbd></dd>
         </div>
         <div>
-          <dt>Choose the team</dt>
+          <dt data-text="chooseTeam"></dt>
           <dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
         </div>
         <div>
-          <dt>Open the board</dt>
+          <dt data-text="openBoard"></dt>
           <dd><kbd>⇧⌘O</kbd></dd>
         </div>
         <div>
-          <dt>Settings</dt>
+          <dt data-text="settings"></dt>
           <dd><kbd>⌘,</kbd></dd>
         </div>
         <div>
-          <dt>Sign in or sign out</dt>
+          <dt data-text="switchAccount"></dt>
           <dd><kbd>⇧⌘L</kbd></dd>
         </div>
         <div>
-          <dt>Install an update</dt>
+          <dt data-text="installUpdate"></dt>
           <dd><kbd>⌘U</kbd></dd>
         </div>
         <div>
-          <dt>Close or hide</dt>
+          <dt data-text="closeOrHide"></dt>
           <dd><kbd>Esc</kbd></dd>
         </div>
         <div>
-          <dt>Keys</dt>
+          <dt data-text="keys"></dt>
           <dd><kbd>?</kbd> <kbd>⌘/</kbd></dd>
         </div>
       </dl>
       <footer>
         <button type="button" class="primary" data-close>
-          Done <kbd aria-hidden="true">Esc</kbd>
+          <span data-text="done"></span> <kbd aria-hidden="true">Esc</kbd>
         </button>
       </footer>
     </section>

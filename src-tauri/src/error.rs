@@ -1,9 +1,8 @@
-//! @see https://doc.rust-lang.org/std/fmt/trait.Display.html
 //! @see https://v2.tauri.app/develop/calling-rust/#error-handling
 
 use std::fmt;
 
-use serde::{Serialize, Serializer, ser::SerializeStruct};
+use serde::{Serialize, Serializer};
 
 /// Reason why an action failed.
 #[derive(Debug)]
@@ -16,6 +15,10 @@ pub enum AppError {
     Offline,
     /// The user is no longer in the selected team.
     NoTeam,
+    /// The keys cannot be a global shortcut.
+    ShortcutInvalid,
+    /// Another app uses the shortcut.
+    ShortcutTaken,
     /// Any other failure, with its description.
     Failed(String),
 }
@@ -27,16 +30,18 @@ impl AppError {
     }
 }
 
-impl fmt::Display for AppError {
-    /// Writes a short text for the user.
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(match self {
-            Self::SignedOut => "Sign in first",
-            Self::SignInCancelled => "Sign-in was not finished",
-            Self::Offline => "No connection",
-            Self::NoTeam => "This team is no longer available",
-            Self::Failed(_) => "Something went wrong",
-        })
+impl AppError {
+    /// Returns the code by which the window finds the text of the error.
+    fn code(&self) -> &'static str {
+        match self {
+            Self::SignedOut => "signedOut",
+            Self::SignInCancelled => "signInCancelled",
+            Self::Offline => "offline",
+            Self::NoTeam => "noTeam",
+            Self::ShortcutInvalid => "shortcutInvalid",
+            Self::ShortcutTaken => "shortcutTaken",
+            Self::Failed(_) => "failed",
+        }
     }
 }
 
@@ -44,14 +49,11 @@ impl Serialize for AppError {
     /// Converts the error for the window.
     ///
     /// - writes the description of an unexpected failure to the log
-    /// - passes the text and whether the user has to sign in
+    /// - passes the code of the error
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         if let Self::Failed(details) = self {
             eprintln!("The action failed: {details}");
         }
-        let mut error = serializer.serialize_struct("AppError", 2)?;
-        error.serialize_field("message", &self.to_string())?;
-        error.serialize_field("isSignedOut", &matches!(self, Self::SignedOut))?;
-        error.end()
+        serializer.serialize_str(self.code())
     }
 }

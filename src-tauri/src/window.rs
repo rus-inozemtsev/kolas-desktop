@@ -44,6 +44,8 @@ pub struct State {
     version: String,
     /// Number of the new version if there is one.
     update: Option<String>,
+    /// Language that the user chose on the board.
+    language: Option<String>,
 }
 
 /// Shows a window over the other apps and gives it the focus.
@@ -140,12 +142,13 @@ pub fn get_state(app: AppHandle) -> State {
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),
         update: updates::available(),
+        language: board::language(&app),
     }
 }
 
-/// Replaces the shortcut and returns the text of the error if it fails.
+/// Replaces the shortcut.
 #[tauri::command(async)]
-pub fn set_shortcut(app: AppHandle, shortcut: &str) -> Result<(), String> {
+pub fn set_shortcut(app: AppHandle, shortcut: &str) -> Result<(), AppError> {
     shortcut::change(&app, shortcut)
 }
 

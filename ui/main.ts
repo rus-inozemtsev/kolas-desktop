@@ -7,6 +7,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import {
+  type ErrorCode,
+  isLanguage,
+  type Language,
+  messages,
+  type StaticTexts,
+} from "./messages";
 
 /** Key of the last selected team in the storage of the window. */
 const TEAM_KEY = "team";
@@ -20,12 +27,6 @@ interface Team {
   name: string;
 }
 
-/** Error of a command. */
-interface CommandError {
-  message: string;
-  isSignedOut: boolean;
-}
-
 /** State of the app. */
 interface AppState {
   shortcut: string;
@@ -34,6 +35,8 @@ interface AppState {
   isLaunchedAtLogin: boolean;
   version: string;
   update: string | null;
+  /** Language that the user chose on the board. */
+  language: string | null;
 }
 
 /** Finds an element of the page by its identifier. */
@@ -77,6 +80,36 @@ const globalKey = find("global-key");
 /** Whether the service accepted the account of the user. */
 let isSignedIn = false;
 
+/** Texts in the language of the window. */
+let texts = messages.en;
+
+/** Returns the first language of the system that the window has. */
+function systemLanguage(): Language {
+  return (
+    navigator.languages
+      .map((language) => language.slice(0, 2).toLowerCase())
+      .find(isLanguage) ?? "en"
+  );
+}
+
+/** Shows the texts that the markup names in the language of the board, or of the system. */
+function applyLanguage(chosen: string | null): void {
+  const language = isLanguage(chosen) ? chosen : systemLanguage();
+  const read = (element: HTMLElement, name: string) =>
+    texts[element.dataset[name] as keyof StaticTexts];
+  texts = messages[language];
+  document.documentElement.lang = language;
+  for (const element of document.querySelectorAll<HTMLElement>("[data-text]")) {
+    element.textContent = read(element, "text");
+  }
+  for (const element of document.querySelectorAll<HTMLElement>(
+    "[data-label]",
+  )) {
+    element.ariaLabel = read(element, "label");
+  }
+  title.placeholder = read(title, "placeholder");
+}
+
 /** Shows a message in every view, of which one is visible. */
 function showMessage(text: string, isError = false): void {
   for (const element of [message, welcomeMessage, settingsMessage]) {
@@ -108,31 +141,34 @@ function showView(view: HTMLElement): void {
 /** Loads the state of the app and shows it. */
 async function refreshState(): Promise<AppState> {
   const state = await invoke<AppState>("get_state");
-  shortcut.textContent = state.shortcut;
+  applyLanguage(state.language);
+  if (!shortcut.hasAttribute("data-recording")) {
+    shortcut.textContent = state.shortcut;
+  }
   globalKey.textContent = state.shortcut;
   hint.textContent = state.isShortcutActive
-    ? `${state.shortcut} from any window`
-    : `${state.shortcut} is used by another app`;
+    ? texts.shortcutReady(state.shortcut)
+    : texts.shortcutBusy(state.shortcut);
   autostart.checked = state.isLaunchedAtLogin;
-  account.textContent = state.isSignedIn
-    ? "You are signed in"
-    : "You are signed out";
-  toggleAccount.textContent = state.isSignedIn ? "Sign out" : "Sign in";
-  version.textContent = `Version ${state.version}`;
+  account.textContent = state.isSignedIn ? texts.signedIn : texts.signedOut;
+  toggleAccount.textContent = state.isSignedIn ? texts.signOut : texts.signIn;
+  version.textContent = texts.version(state.version);
   showUpdate(state.update);
+  showWelcome();
   return state;
+}
+
+/** Shows the texts of the offer to sign in or to create a team. */
+function showWelcome(): void {
+  welcomeTitle.textContent = isSignedIn ? texts.firstTeam : texts.signInTitle;
+  welcomeText.textContent = isSignedIn ? texts.firstTeamText : texts.signInText;
+  start.textContent = isSignedIn ? texts.createTeam : texts.signIn;
 }
 
 /** Shows the form, or the offer to sign in or to create a team instead of it. */
 function showForm(isReady: boolean): void {
   const isChanged = entry.hidden === isReady;
-  welcomeTitle.textContent = isSignedIn
-    ? "Create your first team"
-    : "Sign in to Kolas";
-  welcomeText.textContent = isSignedIn
-    ? "A team is a shared board with tasks and files. You can start alone."
-    : "The browser is needed only for the sign-in. Your board opens here.";
-  start.textContent = isSignedIn ? "Create a team" : "Sign in";
+  showWelcome();
   welcome.hidden = isReady;
   entry.hidden = !isReady;
   if (!home.hidden && isChanged) {
@@ -150,7 +186,7 @@ function showSignedOut(): void {
 
 /** Shows the button that installs a new version, or hides it. */
 function showUpdate(found: string | null): void {
-  updateLabel.textContent = `Update to ${found}`;
+  updateLabel.textContent = found && texts.updateTo(found);
   update.hidden = found === null;
 }
 
@@ -160,11 +196,11 @@ async function run(action: () => Promise<unknown>): Promise<void> {
   try {
     await action();
   } catch (cause) {
-    const error = cause as CommandError;
-    if (error.isSignedOut) {
+    if (cause === "signedOut") {
       showSignedOut();
     } else {
-      showMessage(error.message ?? String(cause), true);
+      const text = texts.errors[cause as ErrorCode];
+      showMessage(text ?? texts.errors.failed, true);
     }
   }
 }
@@ -196,7 +232,7 @@ async function loadTeams(): Promise<void> {
 
 /** Signs the user in through the browser, after which the board opens, and loads the teams. */
 async function signIn(): Promise<void> {
-  showMessage("Finish the sign-in in the browser");
+  showMessage(texts.finishSignIn);
   await invoke("sign_in");
   showMessage("");
   await loadTeams();
@@ -209,7 +245,7 @@ async function prepareTeam(): Promise<boolean> {
   }
   if (team.options.length > 1 && !localStorage.getItem(TEAM_KEY)) {
     localStorage.setItem(TEAM_KEY, team.value);
-    showMessage("Choose the team and add the task");
+    showMessage(texts.teamReminder);
     return false;
   }
   return team.value !== "";
@@ -233,7 +269,7 @@ async function createTask(): Promise<void> {
     });
     localStorage.setItem(TEAM_KEY, team.value);
     title.value = "";
-    showMessage(`Added as task ${number}`);
+    showMessage(texts.added(number));
   } finally {
     add.disabled = false;
   }
@@ -253,7 +289,7 @@ async function switchAccount(): Promise<void> {
     if (state.isSignedIn) {
       await invoke("sign_out");
       showSignedOut();
-      showMessage("Signed out");
+      showMessage(texts.signedOut);
     } else {
       await signIn();
     }
@@ -275,14 +311,10 @@ async function changeAutostart(): Promise<void> {
 /** Looks for a new version and shows the result. */
 async function reportUpdate(): Promise<void> {
   checkUpdates.disabled = true;
-  showMessage("Looking for a new version…");
+  showMessage(texts.looking);
   try {
     const found = await invoke<string | null>("find_update");
-    showMessage(
-      found
-        ? `Version ${found} is available, ⌘U installs it`
-        : "You have the latest version",
-    );
+    showMessage(found ? texts.updateFound(found) : texts.latest);
   } finally {
     checkUpdates.disabled = false;
   }
@@ -291,11 +323,11 @@ async function reportUpdate(): Promise<void> {
 /** Installs the new version, after which the app restarts. Asks to add the started task first. */
 async function installUpdate(): Promise<void> {
   if (title.value.trim()) {
-    showMessage("Add or clear the task first: the app will restart", true);
+    showMessage(texts.addFirst, true);
     return;
   }
   update.disabled = true;
-  showMessage("Installing the update…");
+  showMessage(texts.installing);
   try {
     await invoke("install_update");
   } finally {
@@ -306,7 +338,7 @@ async function installUpdate(): Promise<void> {
 /** Starts waiting for a new global shortcut. */
 function startRecording(): void {
   shortcut.toggleAttribute("data-recording", true);
-  shortcut.textContent = "Press the keys";
+  shortcut.textContent = texts.pressKeys;
   showMessage("");
 }
 
@@ -467,6 +499,7 @@ window.addEventListener("blur", () => {
 
 window.addEventListener("focus", () => {
   delete document.documentElement.dataset.window;
+  void refreshState();
   if (!home.hidden) {
     focusView();
     if (!add.disabled) {
@@ -498,5 +531,6 @@ const ACTIONS: Record<string, () => void> = {
 void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
 
 void listen<string | null>("update", ({ payload }) => showUpdate(payload));
+applyLanguage(null);
 void refreshState();
 void run(loadTeams);
