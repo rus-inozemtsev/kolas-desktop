@@ -36,6 +36,11 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     settings.set_accelerator(Some("Command+Comma"))?;
     let main = SubmenuBuilder::new(app, "Kolas")
         .about_with_text(texts.about, None)
+        .item(&build_item(
+            app,
+            texts.check_updates,
+            plotno_updater::check,
+        )?)
         .separator()
         .item(&settings)
         .separator()

@@ -1,12 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "board",
-  "description": "Dragging and zooming of the window with the website",
+  "description": "Dragging and zooming of the window with the board",
   "windows": ["board"],
-  "local": false,
-  "remote": {
-    "urls": ["https://kolas.plotno.by/*"]
-  },
   "permissions": [
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize"

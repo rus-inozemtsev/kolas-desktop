@@ -3,10 +3,23 @@
  * @see https://v2.tauri.app/develop/calling-frontend/#event-system
  * @see https://v2.tauri.app/reference/javascript/api/namespacewindow/#isfullscreen
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code
+ * @see https://github.com/rus-inozemtsev/plotno-updater#before-the-restart
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { readKind, readTeams } from "@/lib/local-data";
+import { createTask } from "@/lib/task-actions";
+import { toLine } from "@/lib/text";
+import type { Task } from "@/lib/types";
+import {
+  endSession,
+  followWorkspace,
+  RESTART_EVENT,
+  REJECTION_EVENT,
+  startWorkspace,
+  workspace,
+} from "@/lib/workspace";
 import {
   type ErrorCode,
   type Language,
@@ -15,16 +28,13 @@ import {
 } from "./messages";
 
 /** Key of the last selected team in the storage of the window. */
-const TEAM_KEY = "team";
+const TEAM_KEY = "entry-team";
 
 /** Time during which the result stays visible before the app hides, in milliseconds. */
 const RESULT_DURATION = 900;
 
-/** Team of the user. */
-interface Team {
-  id: string;
-  name: string;
-}
+/** Longest wait for the number of a new task, in milliseconds. */
+const NUMBER_TIMEOUT = 2000;
 
 /** State of the app. */
 interface AppState {
@@ -33,7 +43,6 @@ interface AppState {
   isSignedIn: boolean;
   isLaunchedAtLogin: boolean;
   version: string;
-  update: string | null;
   /** Language of the app. */
   language: Language;
 }
@@ -62,8 +71,6 @@ const start = find<HTMLButtonElement>("start");
 const message = find("message");
 const welcomeMessage = find("welcome-message");
 const hint = find("hint");
-const update = find<HTMLButtonElement>("update");
-const updateLabel = find("update-label");
 const settings = find("settings");
 const settingsMessage = find("settings-message");
 const shortcut = find<HTMLButtonElement>("shortcut");
@@ -76,8 +83,11 @@ const checkUpdates = find<HTMLButtonElement>("check-updates");
 const keys = find("keys");
 const globalKey = find("global-key");
 
-/** Whether the service accepted the account of the user. */
+/** Whether the app has a session of the user. */
 let isSignedIn = false;
+
+/** Whether the user already knows that the sign-out loses the changes that have not been sent. */
+let isWarned = false;
 
 /** Texts in the language of the window. */
 let texts = messages.en;
@@ -142,8 +152,8 @@ async function refreshState(): Promise<AppState> {
   account.textContent = state.isSignedIn ? texts.signedIn : texts.signedOut;
   toggleAccount.textContent = state.isSignedIn ? texts.signOut : texts.signIn;
   version.textContent = texts.version(state.version);
-  showUpdate(state.update);
-  showWelcome();
+  isSignedIn = state.isSignedIn;
+  showTeams();
   return state;
 }
 
@@ -165,32 +175,14 @@ function showForm(isReady: boolean): void {
   }
 }
 
-/** Forgets the teams and offers to sign in. */
-function showSignedOut(): void {
-  isSignedIn = false;
-  team.replaceChildren();
-  teamField.hidden = true;
-  showForm(false);
-}
-
-/** Shows the button that installs a new version, or hides it. */
-function showUpdate(found: string | null): void {
-  updateLabel.textContent = found && texts.updateTo(found);
-  update.hidden = found === null;
-}
-
 /** Runs an action and shows its error. */
 async function run(action: () => Promise<unknown>): Promise<void> {
   showMessage("");
   try {
     await action();
   } catch (cause) {
-    if (cause === "signedOut") {
-      showSignedOut();
-    } else {
-      const text = texts.errors[cause as ErrorCode];
-      showMessage(text ?? texts.errors.failed, true);
-    }
+    const text = texts.errors[cause as ErrorCode];
+    showMessage(text ?? texts.errors.failed, true);
   }
 }
 
@@ -201,13 +193,14 @@ function showInitial(): void {
 }
 
 /**
- * Loads the teams and shows the form or the offer to create a team.
+ * Shows the teams on this computer and the form, or the offer to sign in or to create a team.
  *
  * - keeps the selected team, or selects the one that was used last
  */
-async function loadTeams(): Promise<void> {
-  const teams = await invoke<Team[]>("list_teams");
-  isSignedIn = true;
+function showTeams(): void {
+  const local = workspace().getSnapshot();
+  const teams =
+    isSignedIn && local.account ? readTeams(local, local.account.id) : [];
   const selected = team.value || localStorage.getItem(TEAM_KEY);
   team.replaceChildren(...teams.map(({ id, name }) => new Option(name, id)));
   if (teams.some(({ id }) => id === selected)) {
@@ -219,19 +212,28 @@ async function loadTeams(): Promise<void> {
   showForm(teams.length > 0);
 }
 
+/** Receives the news from the service and shows the teams. */
+async function refreshTeams(): Promise<void> {
+  if (isSignedIn) {
+    const result = await startWorkspace(null);
+    if (result === "offline") {
+      throw "offline" satisfies ErrorCode;
+    }
+  }
+  showTeams();
+}
+
 /** Signs the user in through the browser, after which the board opens, and loads the teams. */
 async function signIn(): Promise<void> {
   showMessage(texts.finishSignIn);
   await invoke("sign_in");
+  await refreshState();
   showMessage("");
-  await loadTeams();
+  await refreshTeams();
 }
 
-/** Loads the teams if they are not known yet and tells whether one of them is selected. */
-async function prepareTeam(): Promise<boolean> {
-  if (!team.value) {
-    await loadTeams();
-  }
+/** Tells whether the team is chosen. Asks to check it before the first task. */
+function prepareTeam(): boolean {
   if (team.options.length > 1 && !localStorage.getItem(TEAM_KEY)) {
     localStorage.setItem(TEAM_KEY, team.value);
     showMessage(texts.teamReminder);
@@ -240,25 +242,41 @@ async function prepareTeam(): Promise<boolean> {
   return team.value !== "";
 }
 
+/** Returns the number that the service gave to a task, or nothing if the service has not received it. */
+async function readNumber(
+  teamId: string,
+  taskId: string,
+): Promise<number | undefined> {
+  const timeout = new Promise((resolve) => setTimeout(resolve, NUMBER_TIMEOUT));
+  await Promise.race([workspace().exchange(), timeout]);
+  return readKind<Task>(workspace().getSnapshot(), teamId, "task").find(
+    ({ id }) => id === taskId,
+  )?.number;
+}
+
 /**
  * Creates a task from the entry field.
  *
- * - keeps the text if the task was not created
+ * - saves the task on this computer and sends it at once if there is a connection
  * - hides the app after the result, unless the user started another task
  */
-async function createTask(): Promise<void> {
+async function addTask(): Promise<void> {
+  const text = toLine(title.value);
+  if (!text || !prepareTeam()) {
+    return;
+  }
   add.disabled = true;
   try {
-    if (!(await prepareTeam())) {
-      return;
-    }
-    const number = await invoke<number>("create_task", {
-      teamId: team.value,
-      title: title.value,
+    const taskId = createTask(team.value, {
+      title: text,
+      status: "todo",
+      assigneeId: null,
     });
+    await workspace().settle();
     localStorage.setItem(TEAM_KEY, team.value);
     title.value = "";
-    showMessage(texts.added(number));
+    const number = await readNumber(team.value, taskId);
+    showMessage(number ? texts.added(number) : texts.addedLater);
   } finally {
     add.disabled = false;
   }
@@ -270,21 +288,33 @@ async function createTask(): Promise<void> {
   }, RESULT_DURATION);
 }
 
+/**
+ * Signs the user out.
+ *
+ * - warns once if some changes have not been sent
+ * - closes the board, ends the session and erases the data on this computer
+ */
+async function signOut(): Promise<void> {
+  if (workspace().getSnapshot().queue.length > 0 && !isWarned) {
+    isWarned = true;
+    showMessage(texts.unsent, true);
+    return;
+  }
+  await invoke("close_board");
+  await endSession();
+  localStorage.clear();
+  await refreshState();
+  showMessage(texts.signedOut);
+}
+
 /** Signs the user in or out. */
 async function switchAccount(): Promise<void> {
   toggleAccount.disabled = true;
   try {
     const state = await refreshState();
-    if (state.isSignedIn) {
-      await invoke("sign_out");
-      showSignedOut();
-      showMessage(texts.signedOut);
-    } else {
-      await signIn();
-    }
+    await (state.isSignedIn ? signOut() : signIn());
   } finally {
     toggleAccount.disabled = false;
-    await refreshState();
   }
 }
 
@@ -297,31 +327,9 @@ async function changeAutostart(): Promise<void> {
   }
 }
 
-/** Looks for a new version and shows the result. */
-async function reportUpdate(): Promise<void> {
-  checkUpdates.disabled = true;
-  showMessage(texts.looking);
-  try {
-    const found = await invoke<string | null>("find_update");
-    showMessage(found ? texts.updateFound(found) : texts.latest);
-  } finally {
-    checkUpdates.disabled = false;
-  }
-}
-
-/** Installs the new version, after which the app restarts. Asks to add the started task first. */
-async function installUpdate(): Promise<void> {
-  if (title.value.trim()) {
-    showMessage(texts.addFirst, true);
-    return;
-  }
-  update.disabled = true;
-  showMessage(texts.installing);
-  try {
-    await invoke("install_update");
-  } finally {
-    update.disabled = false;
-  }
+/** Looks for a new version. The message in the corner shows the result. */
+function checkVersion(): void {
+  void run(() => invoke("plugin:plotno-updater|check"));
 }
 
 /** Starts waiting for a new global shortcut. */
@@ -402,7 +410,6 @@ function moveTeam(step: number): void {
 function close(): void {
   if (home.hidden) {
     showView(home);
-    void run(loadTeams);
   } else {
     void invoke("dismiss");
   }
@@ -427,7 +434,6 @@ function findAction(event: KeyboardEvent): (() => void) | undefined {
       Slash: () => showView(keys),
       KeyN: () => showView(home),
       KeyO: openBoard,
-      KeyU: () => update.hidden || update.click(),
       Enter: () => home.hidden || entry.hidden || entry.requestSubmit(add),
     }[event.code];
   }
@@ -461,7 +467,7 @@ window.addEventListener("keydown", (event) => {
 entry.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!add.disabled) {
-    void run(createTask);
+    void run(addTask);
   }
 });
 
@@ -470,13 +476,12 @@ start.addEventListener("click", openStart);
 find("open").addEventListener("click", openBoard);
 find("open-settings").addEventListener("click", () => showView(settings));
 find("open-keys").addEventListener("click", () => showView(keys));
-update.addEventListener("click", () => void run(installUpdate));
 shortcut.addEventListener("click", startRecording);
 shortcut.addEventListener("blur", stopRecording);
 autostart.addEventListener("change", () => void run(changeAutostart));
 toggleAccount.addEventListener("click", () => void run(switchAccount));
 docs.addEventListener("click", openDocs);
-checkUpdates.addEventListener("click", () => void run(reportUpdate));
+checkUpdates.addEventListener("click", checkVersion);
 
 for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", close);
@@ -488,12 +493,13 @@ window.addEventListener("blur", () => {
 
 window.addEventListener("focus", () => {
   delete document.documentElement.dataset.window;
+  isWarned = false;
   void refreshState();
   if (!home.hidden) {
     focusView();
-    if (!add.disabled) {
-      void run(loadTeams);
-    }
+  }
+  if (!add.disabled) {
+    void run(refreshTeams);
   }
 });
 
@@ -511,15 +517,34 @@ window.addEventListener("resize", () => void refreshFullscreen());
 const ACTIONS: Record<string, () => void> = {
   task: () => showView(home),
   settings: () => showView(settings),
-  updates: () => {
-    showView(settings);
-    void run(reportUpdate);
-  },
 };
 
 void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
 
-void listen<string | null>("update", ({ payload }) => showUpdate(payload));
 void listen("language", () => refreshState());
-void refreshState();
-void run(loadTeams);
+
+window.addEventListener(REJECTION_EVENT, () =>
+  showMessage(texts.errors.rejected, true),
+);
+
+window.addEventListener(RESTART_EVENT, (event) => {
+  const { waitUntil } = (
+    event as CustomEvent<{ waitUntil: (isReady: Promise<boolean>) => void }>
+  ).detail;
+  const isEmpty = title.value.trim() === "";
+  if (!isEmpty) {
+    showMessage(texts.addFirst, true);
+  }
+  waitUntil(Promise.resolve(isEmpty));
+});
+
+workspace().subscribe(() => {
+  if (!add.disabled) {
+    showTeams();
+  }
+});
+followWorkspace();
+void run(async () => {
+  await refreshState();
+  await refreshTeams();
+});

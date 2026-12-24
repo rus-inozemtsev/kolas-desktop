@@ -2,11 +2,11 @@
   "name": "kolas-desktop",
   "private": true,
   "license": "LicenseRef-PolyForm-Strict-1.0.0-with-additional-permissions",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "icons": "bun scripts/icons.ts",
-    "build": "rm -rf dist && bun build ui/index.html --outdir dist --minify",
+    "build": "bun scripts/build.ts",
     "tauri": "tauri",
     "release:build": "bun --env-file=$HOME/.tauri/kolas-desktop.env tauri build && bun --env-file=$HOME/.tauri/kolas-desktop.env scripts/release-files.ts",
     "release:publish": "git push origin main && gh release create v$npm_package_version src-tauri/target/release/upload/* --repo rus-inozemtsev/kolas-desktop --target main --generate-notes",

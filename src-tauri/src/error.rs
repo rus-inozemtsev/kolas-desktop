@@ -13,8 +13,6 @@ pub enum AppError {
     SignInCancelled,
     /// The service cannot be reached.
     Offline,
-    /// The user is no longer in the selected team.
-    NoTeam,
     /// The keys cannot be a global shortcut.
     ShortcutInvalid,
     /// Another app uses the shortcut.
@@ -37,7 +35,6 @@ impl AppError {
             Self::SignedOut => "signedOut",
             Self::SignInCancelled => "signInCancelled",
             Self::Offline => "offline",
-            Self::NoTeam => "noTeam",
             Self::ShortcutInvalid => "shortcutInvalid",
             Self::ShortcutTaken => "shortcutTaken",
             Self::Failed(_) => "failed",

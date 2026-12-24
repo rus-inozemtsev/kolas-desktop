@@ -12,6 +12,7 @@
     "windows": [
       {
         "title": "Kolas",
+        "url": "kolas://localhost/entry/index.html",
         "width": 560,
         "height": 296,
         "minWidth": 520,
@@ -22,12 +23,14 @@
         "theme": "Light",
         "center": true,
         "visible": false,
+        "backgroundThrottling": "disabled",
         "visibleOnAllWorkspaces": true,
         "backgroundColor": "#fff7ed"
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'",
+      "dangerousDisableAssetCspModification": ["style-src"]
     }
   },
   "bundle": {

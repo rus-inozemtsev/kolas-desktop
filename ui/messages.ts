@@ -6,7 +6,7 @@ export type ErrorCode =
   | "signedOut"
   | "signInCancelled"
   | "offline"
-  | "noTeam"
+  | "rejected"
   | "shortcutInvalid"
   | "shortcutTaken"
   | "failed";
@@ -36,15 +36,13 @@ export interface StaticTexts {
 /** Texts of the window in one language. */
 export interface Texts extends StaticTexts {
   added: (number: number) => string;
+  addedLater: string;
   addFirst: string;
   createTeam: string;
   errors: Record<ErrorCode, string>;
   finishSignIn: string;
   firstTeam: string;
   firstTeamText: string;
-  installing: string;
-  latest: string;
-  looking: string;
   pressKeys: string;
   shortcutBusy: (shortcut: string) => string;
   shortcutReady: (shortcut: string) => string;
@@ -55,8 +53,7 @@ export interface Texts extends StaticTexts {
   signedIn: string;
   signedOut: string;
   teamReminder: string;
-  updateFound: (version: string) => string;
-  updateTo: (version: string) => string;
+  unsent: string;
   version: (version: string) => string;
 }
 
@@ -82,13 +79,14 @@ export const messages: Record<Language, Texts> = {
     team: "Team",
     titleHint: "What needs to be done?",
     added: (number) => `Added as task ${number}`,
+    addedLater: "Saved, the board gets it later",
     addFirst: "Add or clear the task first: the app will restart",
     createTeam: "Create a team",
     errors: {
       signedOut: "Sign in first",
       signInCancelled: "Sign-in was not finished",
       offline: "No connection",
-      noTeam: "This team is no longer available",
+      rejected: "A task was not accepted: you are no longer in the team",
       shortcutInvalid: "Use at least two of ⌃⌥⇧⌘ with a letter or a digit",
       shortcutTaken: "Another app uses this shortcut",
       failed: "Something went wrong",
@@ -97,9 +95,6 @@ export const messages: Record<Language, Texts> = {
     firstTeam: "Create your first team",
     firstTeamText:
       "A team is a shared board with tasks and files. You can start alone.",
-    installing: "Installing the update…",
-    latest: "You have the latest version",
-    looking: "Looking for a new version…",
     pressKeys: "Press the keys",
     shortcutBusy: (shortcut) => `${shortcut} is used by another app`,
     shortcutReady: (shortcut) => `${shortcut} from any window`,
@@ -111,8 +106,7 @@ export const messages: Record<Language, Texts> = {
     signedIn: "You are signed in",
     signedOut: "You are signed out",
     teamReminder: "Choose the team and add the task",
-    updateFound: (version) => `Version ${version} is available, ⌘U installs it`,
-    updateTo: (version) => `Update to ${version}`,
+    unsent: "Some changes have not been sent. Sign out again to lose them",
     version: (version) => `Version ${version}`,
   },
   be: {
@@ -135,13 +129,14 @@ export const messages: Record<Language, Texts> = {
     team: "Каманда",
     titleHint: "Што трэба зрабіць?",
     added: (number) => `Задача ${number} дададзена`,
+    addedLater: "Захавана, на дошку трапіць пазней",
     addFirst: "Спачатку дадайце або сатрыце задачу: праграма перазапусціцца",
     createTeam: "Стварыць каманду",
     errors: {
       signedOut: "Спачатку ўвайдзіце",
       signInCancelled: "Уваход не завершаны",
       offline: "Няма сувязі",
-      noTeam: "Гэтая каманда больш не даступная",
+      rejected: "Задачу не прынялі: вы больш не ў камандзе",
       shortcutInvalid: "Патрэбныя хаця б дзве з ⌃⌥⇧⌘ і літара або лічба",
       shortcutTaken: "Гэта спалучэнне занятае іншай праграмай",
       failed: "Не атрымалася",
@@ -150,9 +145,6 @@ export const messages: Record<Language, Texts> = {
     firstTeam: "Стварыце першую каманду",
     firstTeamText:
       "Каманда — гэта агульная дошка з задачамі і файламі. Пачаць можна сам-насам.",
-    installing: "Абнаўляем праграму…",
-    latest: "У вас апошняя версія",
-    looking: "Шукаем новую версію…",
     pressKeys: "Націсніце клавішы",
     shortcutBusy: (shortcut) => `${shortcut} занятае іншай праграмай`,
     shortcutReady: (shortcut) => `${shortcut} з любога акна`,
@@ -163,8 +155,7 @@ export const messages: Record<Language, Texts> = {
     signedIn: "Вы ўвайшлі",
     signedOut: "Вы не ўвайшлі",
     teamReminder: "Выберыце каманду і дадайце задачу",
-    updateFound: (version) => `Ёсць версія ${version}, абнавіць: ⌘U`,
-    updateTo: (version) => `Абнавіць да ${version}`,
+    unsent: "Частка змен яшчэ не адпраўлена. Выйдзіце яшчэ раз, і яны знікнуць",
     version: (version) => `Версія ${version}`,
   },
   ru: {
@@ -187,13 +178,14 @@ export const messages: Record<Language, Texts> = {
     team: "Команда",
     titleHint: "Что нужно сделать?",
     added: (number) => `Задача ${number} добавлена`,
+    addedLater: "Сохранено, на доску попадёт позже",
     addFirst: "Сначала добавьте или сотрите задачу: приложение перезапустится",
     createTeam: "Создать команду",
     errors: {
       signedOut: "Сначала войдите",
       signInCancelled: "Вход не завершён",
       offline: "Нет связи",
-      noTeam: "Эта команда больше не доступна",
+      rejected: "Задачу не приняли: вы больше не в команде",
       shortcutInvalid: "Нужны хотя бы две из ⌃⌥⇧⌘ и буква или цифра",
       shortcutTaken: "Это сочетание занято другим приложением",
       failed: "Не получилось",
@@ -202,9 +194,6 @@ export const messages: Record<Language, Texts> = {
     firstTeam: "Создайте первую команду",
     firstTeamText:
       "Команда — это общая доска с задачами и файлами. Начать можно в одиночку.",
-    installing: "Обновляем приложение…",
-    latest: "У вас последняя версия",
-    looking: "Ищем новую версию…",
     pressKeys: "Нажмите клавиши",
     shortcutBusy: (shortcut) => `${shortcut} занято другим приложением`,
     shortcutReady: (shortcut) => `${shortcut} из любого окна`,
@@ -215,8 +204,8 @@ export const messages: Record<Language, Texts> = {
     signedIn: "Вы вошли",
     signedOut: "Вы не вошли",
     teamReminder: "Выберите команду и добавьте задачу",
-    updateFound: (version) => `Есть версия ${version}, обновить: ⌘U`,
-    updateTo: (version) => `Обновить до ${version}`,
+    unsent:
+      "Часть изменений ещё не отправлена. Выйдите ещё раз, и они пропадут",
     version: (version) => `Версия ${version}`,
   },
 };

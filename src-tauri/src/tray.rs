@@ -24,7 +24,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&build_item(
             app,
             texts.check_updates,
-            window::check_updates,
+            plotno_updater::check,
         )?)
         .separator()
         .quit_with_text(texts.quit)

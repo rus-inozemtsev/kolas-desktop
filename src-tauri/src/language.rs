@@ -1,4 +1,4 @@
-//! Language of the app. The account has priority, then the choice on the board, then the system.
+//! Language of the app. The account has priority, then the language of the last launch, then the system.
 //!
 //! @see https://developer.apple.com/documentation/foundation/nslocale/preferredlanguages
 //! @see https://docs.rs/tauri/latest/tauri/path/struct.PathResolver.html#method.app_config_dir
@@ -14,11 +14,11 @@ use objc2_foundation::NSLocale;
 use tauri::{AppHandle, Manager};
 
 use crate::{
-    account, board,
+    account, api, board,
     error::AppError,
     menu,
     messages::{self, Texts},
-    tasks, tray, window,
+    tray, window,
 };
 
 /// Name of the file with the language of the last launch.
@@ -74,18 +74,13 @@ pub fn start(app: &AppHandle) {
     *lock_current() = saved.as_deref().and_then(messages::find);
 }
 
-/// Reads the language that applies now and shows it.
+/// Changes the language.
 ///
-/// - requests the language of the account
-/// - takes the choice on the board or the language of the system if the account has none
-/// - saves a new language and shows it in the menus and in the small window
-fn update(app: &AppHandle) -> Result<(), AppError> {
+/// - does nothing if the language is the same
+/// - shows it in the menus, in the small window and on the board
+/// - saves it for the next launch
+fn apply(app: &AppHandle, next: &'static Texts) -> Result<(), AppError> {
     let _guard = UPDATE.lock().unwrap_or_else(PoisonError::into_inner);
-    let next = tasks::load_language()?
-        .or_else(|| board::language(app))
-        .as_deref()
-        .and_then(messages::find)
-        .unwrap_or_else(system_texts);
     if next.language == texts().language {
         return Ok(());
     }
@@ -93,17 +88,40 @@ fn update(app: &AppHandle) -> Result<(), AppError> {
     menu::create(app).map_err(AppError::other)?;
     tray::refresh(app);
     window::show_language(app);
+    board::reload(app);
     store(app, next.language)
 }
 
-/// Updates the language in the background. Keeps the current one without a sign-in or a connection.
+/// Sets the language that the user chose on the board.
+pub fn choose(app: &AppHandle, language: String) {
+    let app = app.clone();
+    thread::spawn(move || {
+        if let Some(next) = messages::find(&language) {
+            report(apply(&app, next));
+        }
+    });
+}
+
+/// Takes the language of the account in the background. Keeps the current one without a sign-in or a connection.
 pub fn refresh(app: &AppHandle) {
     let app = app.clone();
     thread::spawn(move || {
-        if account::is_signed_in()
-            && let Err(error) = update(&app)
-        {
-            eprintln!("Failed to update the language: {error:?}");
+        if !account::is_signed_in() {
+            return;
         }
+        report(api::load_language().and_then(|language| {
+            match language.as_deref().and_then(messages::find) {
+                Some(next) => apply(&app, next),
+                None => Ok(()),
+            }
+        }));
     });
+}
+
+/// Writes an error to the log. The missing connection is not an error.
+fn report(result: Result<(), AppError>) {
+    match result {
+        Ok(()) | Err(AppError::Offline) => {}
+        Err(error) => eprintln!("Failed to update the language: {error:?}"),
+    }
 }

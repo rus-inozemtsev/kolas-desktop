@@ -1776,14 +1776,16 @@ dependencies = [
 
 [[package]]
 name = "kolas"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.4",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
+ "percent-encoding",
  "plist",
+ "plotno-updater",
  "security-framework",
  "serde",
  "serde_json",
@@ -1792,7 +1794,6 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-autostart",
  "tauri-plugin-global-shortcut",
- "tauri-plugin-updater",
  "tauri-plugin-window-state",
  "ureq",
  "url",
@@ -2505,6 +2506,18 @@ dependencies = [
  "quick-xml",
  "serde",
  "time",
+]
+
+[[package]]
+name = "plotno-updater"
+version = "0.1.0"
+source = "git+https://github.com/rus-inozemtsev/plotno-updater?tag=v0.1.0#0b1c7f4517d6fc0bfb1efcd6ab64f50a3c05793e"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "tauri-plugin-updater",
 ]
 
 [[package]]

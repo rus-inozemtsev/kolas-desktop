@@ -16,16 +16,13 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
-use crate::{account, board, error::AppError, language, shortcut, updates};
+use crate::{account, board, error::AppError, language, shortcut};
 
 /// Label of the small window with the entry field and the settings.
 pub const LABEL: &str = "main";
 
 /// Event that asks the window to run an action.
 const ACTION_EVENT: &str = "action";
-
-/// Event that tells the window which new version of the app is available.
-const UPDATE_EVENT: &str = "update";
 
 /// Identifier of the process of the app that was active before the shortcut.
 static PREVIOUS_APP: Mutex<Option<i32>> = Mutex::new(None);
@@ -45,8 +42,6 @@ pub struct State {
     is_signed_in: bool,
     is_launched_at_login: bool,
     version: String,
-    /// Number of the new version if there is one.
-    update: Option<String>,
     /// Language of the app.
     language: &'static str,
 }
@@ -74,13 +69,6 @@ pub fn show(app: &AppHandle) {
 pub fn show_language(app: &AppHandle) {
     if let Err(error) = app.emit_to(LABEL, LANGUAGE_EVENT, ()) {
         eprintln!("Failed to show the language: {error}");
-    }
-}
-
-/// Sends the number of the available version to the small window.
-pub fn show_update(app: &AppHandle) {
-    if let Err(error) = app.emit_to(LABEL, UPDATE_EVENT, updates::available()) {
-        eprintln!("Failed to show the new version: {error}");
     }
 }
 
@@ -137,11 +125,6 @@ pub fn show_settings(app: &AppHandle) {
     request(app, "settings");
 }
 
-/// Shows the window and looks for a new version.
-pub fn check_updates(app: &AppHandle) {
-    request(app, "updates");
-}
-
 /// Returns the state of the app.
 #[tauri::command(async)]
 pub fn get_state(app: AppHandle) -> State {
@@ -151,7 +134,6 @@ pub fn get_state(app: AppHandle) -> State {
         is_signed_in: account::is_signed_in(),
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),
-        update: updates::available(),
         language: language::texts().language,
     }
 }

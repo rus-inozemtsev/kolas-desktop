@@ -1,12 +1,20 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Dragging, zooming and the full-screen state of the window, and its events",
+  "description": "Dragging, zooming and the full-screen state of the window, its events and the commands of the app",
   "windows": ["main"],
   "permissions": [
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize",
     "core:window:allow-is-fullscreen",
-    "core:event:allow-listen"
+    "core:event:allow-listen",
+    "allow-sign-in",
+    "allow-close-board",
+    "allow-open-board",
+    "allow-open-docs",
+    "allow-get-state",
+    "allow-set-shortcut",
+    "allow-set-launch-at-login",
+    "allow-dismiss"
   ]
 }
