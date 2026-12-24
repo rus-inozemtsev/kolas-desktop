@@ -1,6 +1,6 @@
 [package]
 name = "kolas"
-version = "0.3.1"
+version = "0.3.2"
 description = "Writes tasks to Kolas with a global shortcut"
 license = "Apache-2.0"
 edition = "2024"

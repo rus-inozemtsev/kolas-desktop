@@ -2,7 +2,7 @@
   "name": "kolas-desktop",
   "private": true,
   "license": "Apache-2.0",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "scripts": {
     "icons": "bun scripts/icons.ts",
