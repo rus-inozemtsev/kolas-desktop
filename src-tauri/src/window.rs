@@ -16,7 +16,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
-use crate::{account, board, error::AppError, shortcut, updates};
+use crate::{account, board, error::AppError, language, shortcut, updates};
 
 /// Label of the small window with the entry field and the settings.
 pub const LABEL: &str = "main";
@@ -33,6 +33,9 @@ static PREVIOUS_APP: Mutex<Option<i32>> = Mutex::new(None);
 /// Whether a window of this app was active before the entry field appeared.
 static WAS_ACTIVE: AtomicBool = AtomicBool::new(false);
 
+/// Event that tells the window that the language of the app has changed.
+const LANGUAGE_EVENT: &str = "language";
+
 /// State of the app that the window shows.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -44,8 +47,8 @@ pub struct State {
     version: String,
     /// Number of the new version if there is one.
     update: Option<String>,
-    /// Language that the user chose on the board.
-    language: Option<String>,
+    /// Language of the app.
+    language: &'static str,
 }
 
 /// Shows a window over the other apps and gives it the focus.
@@ -64,6 +67,13 @@ pub fn focus(app: &AppHandle, window: &WebviewWindow) {
 pub fn show(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
         focus(app, &window);
+    }
+}
+
+/// Tells the small window that the language of the app has changed.
+pub fn show_language(app: &AppHandle) {
+    if let Err(error) = app.emit_to(LABEL, LANGUAGE_EVENT, ()) {
+        eprintln!("Failed to show the language: {error}");
     }
 }
 
@@ -142,7 +152,7 @@ pub fn get_state(app: AppHandle) -> State {
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),
         update: updates::available(),
-        language: board::language(&app),
+        language: language::texts().language,
     }
 }
 

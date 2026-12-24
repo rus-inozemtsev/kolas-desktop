@@ -1,6 +1,6 @@
 [package]
 name = "kolas"
-version = "0.4.1"
+version = "0.4.2"
 description = "Task manager Kolas for Mac"
 license = "Apache-2.0"
 edition = "2024"
@@ -34,6 +34,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
   "NSArray",
   "NSError",
   "NSFileManager",
+  "NSLocale",
   "NSString",
   "NSURL",
 ] }

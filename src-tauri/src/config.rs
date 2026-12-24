@@ -6,9 +6,6 @@ pub const KOLAS_URL: &str = match option_env!("KOLAS_URL") {
     None => "https://kolas.plotno.by",
 };
 
-/// Address of the documentation.
-pub const DOCS_URL: &str = "https://plotno.by/docs/kolas";
-
 /// Address of the auth API. It is also the issuer of the tokens.
 pub const AUTH_URL: &str = match option_env!("KOLAS_AUTH_URL") {
     Some(url) => url,

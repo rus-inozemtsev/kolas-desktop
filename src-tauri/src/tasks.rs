@@ -18,6 +18,12 @@ pub struct Team {
     pub name: String,
 }
 
+/// Account of the user.
+#[derive(Deserialize)]
+struct Account {
+    language: Option<String>,
+}
+
 /// Fields of a new task.
 #[derive(Serialize)]
 struct NewTask<'a> {
@@ -53,6 +59,20 @@ fn authorize(
         404 => Err(AppError::NoTeam),
         status => Err(AppError::Failed(format!("service status {status}"))),
     }
+}
+
+/// Returns the language that the user chose in the account, if there is one.
+pub fn load_language() -> Result<Option<String>, AppError> {
+    let account: Account = authorize(|token| {
+        CLIENT
+            .get(format!("{KOLAS_URL}/api/me"))
+            .header("authorization", token)
+            .call()
+    })?
+    .body_mut()
+    .read_json()
+    .map_err(convert_error)?;
+    Ok(account.language)
 }
 
 /// Returns the teams of the user.

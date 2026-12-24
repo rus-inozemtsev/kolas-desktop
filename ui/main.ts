@@ -9,7 +9,6 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   type ErrorCode,
-  isLanguage,
   type Language,
   messages,
   type StaticTexts,
@@ -35,8 +34,8 @@ interface AppState {
   isLaunchedAtLogin: boolean;
   version: string;
   update: string | null;
-  /** Language that the user chose on the board. */
-  language: string | null;
+  /** Language of the app. */
+  language: Language;
 }
 
 /** Finds an element of the page by its identifier. */
@@ -83,18 +82,8 @@ let isSignedIn = false;
 /** Texts in the language of the window. */
 let texts = messages.en;
 
-/** Returns the first language of the system that the window has. */
-function systemLanguage(): Language {
-  return (
-    navigator.languages
-      .map((language) => language.slice(0, 2).toLowerCase())
-      .find(isLanguage) ?? "en"
-  );
-}
-
-/** Shows the texts that the markup names in the language of the board, or of the system. */
-function applyLanguage(chosen: string | null): void {
-  const language = isLanguage(chosen) ? chosen : systemLanguage();
+/** Shows the texts that the markup names in a language. */
+function applyLanguage(language: Language): void {
   const read = (element: HTMLElement, name: string) =>
     texts[element.dataset[name] as keyof StaticTexts];
   texts = messages[language];
@@ -531,6 +520,6 @@ const ACTIONS: Record<string, () => void> = {
 void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
 
 void listen<string | null>("update", ({ payload }) => showUpdate(payload));
-applyLanguage(null);
+void listen("language", () => refreshState());
 void refreshState();
 void run(loadTeams);

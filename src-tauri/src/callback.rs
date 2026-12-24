@@ -10,7 +10,7 @@ use std::{
 
 use url::Url;
 
-use crate::error::AppError;
+use crate::{error::AppError, language};
 
 /// Path to which the browser returns after sign-in.
 const PATH: &str = "/callback";
@@ -27,7 +27,7 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 /// Largest accepted size of the request line, in bytes.
 const MAX_REQUEST_LINE: u64 = 16 * 1024;
 
-/// Page that the browser shows after sign-in.
+/// Template of the page that the browser shows after sign-in.
 const DONE_PAGE: &str = include_str!("../pages/done.html");
 
 /// Local address to which the browser returns after sign-in.
@@ -97,12 +97,20 @@ fn parse_result(target: &Url, state: &str) -> Option<Result<String, AppError>> {
     Some(find("code").ok_or(AppError::SignInCancelled))
 }
 
+/// Builds the page that the browser shows after sign-in, in the current language.
+fn build_done_page() -> String {
+    let texts = language::texts();
+    DONE_PAGE
+        .replace("{language}", texts.language)
+        .replace("{text}", texts.signed_in)
+}
+
 /// Answers a connection of the browser and returns the result of the sign-in, if it has one.
 fn handle(mut stream: TcpStream, state: &str) -> Option<Result<String, AppError>> {
     let result = read_target(&stream).and_then(|target| parse_result(&target, state));
     let (status, page) = match result {
-        Some(_) => ("200 OK", DONE_PAGE),
-        None => ("404 Not Found", ""),
+        Some(_) => ("200 OK", build_done_page()),
+        None => ("404 Not Found", String::new()),
     };
     let answer = format!(
         "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{page}",
@@ -117,6 +125,13 @@ fn handle(mut stream: TcpStream, state: &str) -> Option<Result<String, AppError>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fills_in_the_page_after_sign_in() {
+        let page = build_done_page();
+        assert!(page.contains(language::texts().signed_in));
+        assert!(!page.contains("{language}") && !page.contains("{text}"));
+    }
 
     #[test]
     fn accepts_only_the_expected_state() {

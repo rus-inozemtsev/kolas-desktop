@@ -1,46 +1,53 @@
 //! @see https://v2.tauri.app/learn/system-tray/
 
 use tauri::{
-    AppHandle, Manager, Wry, include_image,
-    menu::{MenuBuilder, MenuItem},
+    AppHandle, Wry, include_image,
+    menu::{Menu, MenuBuilder},
     tray::TrayIconBuilder,
 };
 
-use crate::{board, menu::build_item, shortcut, window};
+use crate::{board, language, menu::build_item, shortcut, window};
 
-/// Menu item that starts a task.
-struct TaskItem(MenuItem<Wry>);
+/// Identifier of the icon.
+const ID: &str = "main";
 
-/// Adds the app icon with its menu to the system menu bar.
-pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let task = build_item(app, "New Task", window::start_task)?;
-    let menu = MenuBuilder::new(app)
+/// Builds the menu in the current language with the current shortcut.
+fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let texts = language::texts();
+    let task = build_item(app, texts.new_task, window::start_task)?;
+    task.set_accelerator(Some(shortcut::current(app).to_string()))?;
+    MenuBuilder::new(app)
         .item(&task)
-        .item(&build_item(app, "Open Kolas", board::open)?)
+        .item(&build_item(app, texts.open, board::open)?)
         .separator()
-        .item(&build_item(app, "Settings…", window::show_settings)?)
+        .item(&build_item(app, texts.settings, window::show_settings)?)
         .item(&build_item(
             app,
-            "Check for Updates…",
+            texts.check_updates,
             window::check_updates,
         )?)
         .separator()
-        .quit_with_text("Quit Kolas")
-        .build()?;
-    TrayIconBuilder::new()
+        .quit_with_text(texts.quit)
+        .build()
+}
+
+/// Adds the app icon with its menu to the system menu bar.
+pub fn create(app: &AppHandle) -> tauri::Result<()> {
+    TrayIconBuilder::with_id(ID)
         .icon_templated(include_image!("icons/tray.png"))
         .tooltip("Kolas")
-        .menu(&menu)
+        .menu(&build_menu(app)?)
         .build(app)?;
-    app.manage(TaskItem(task));
-    refresh(app);
     Ok(())
 }
 
-/// Shows the current shortcut in the menu.
+/// Shows the current language and shortcut in the menu.
 pub fn refresh(app: &AppHandle) {
-    let shortcut = shortcut::current(app).to_string();
-    if let Err(error) = app.state::<TaskItem>().0.set_accelerator(Some(shortcut)) {
+    let result = build_menu(app).and_then(|menu| {
+        app.tray_by_id(ID)
+            .map_or(Ok(()), |icon| icon.set_menu(Some(menu)))
+    });
+    if let Err(error) = result {
         eprintln!("Failed to update the menu: {error}");
     }
 }

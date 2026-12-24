@@ -12,7 +12,9 @@ mod error;
 mod http;
 mod installer;
 mod keychain;
+mod language;
 mod menu;
+mod messages;
 mod shortcut;
 mod tasks;
 mod tray;
@@ -29,9 +31,6 @@ use crate::{error::AppError, tasks::Team};
 
 /// Argument with which the system starts the app at login.
 const LOGIN_ARGUMENT: &str = "--login";
-
-/// Language of the interface.
-const LANGUAGE: &str = "en";
 
 /// Opens an address in the default browser.
 fn open_url(url: &str) -> Result<(), AppError> {
@@ -62,6 +61,7 @@ fn create_task(team_id: String, title: String) -> Result<u32, AppError> {
 #[tauri::command(async)]
 fn sign_in(app: AppHandle) -> Result<(), AppError> {
     account::sign_in(open_url)?;
+    language::refresh(&app);
     open_board(app);
     Ok(())
 }
@@ -87,7 +87,7 @@ fn open_board(app: AppHandle) {
 /// Opens the documentation.
 #[tauri::command(async)]
 fn open_docs() -> Result<(), AppError> {
-    open_url(config::DOCS_URL)
+    open_url(language::texts().docs_url)
 }
 
 /// Returns the number of the new version if there is one.
@@ -137,7 +137,10 @@ fn main() {
                     eprintln!("Failed to hide the window: {error}");
                 }
             }
-            WindowEvent::Focused(true) => updates::refresh(window.app_handle()),
+            WindowEvent::Focused(true) => {
+                updates::refresh(window.app_handle());
+                language::refresh(window.app_handle());
+            }
             WindowEvent::Resized(_) if window.label() == board::LABEL => {
                 board::show_fullscreen(window.app_handle());
             }
@@ -145,17 +148,19 @@ fn main() {
         })
         .setup(|app| {
             let app = app.handle();
-            if installer::move_to_applications(app, LANGUAGE) {
+            language::start(app);
+            if installer::move_to_applications(app, language::texts().language) {
                 process::exit(0);
             }
             shortcut::start(app);
             menu::create(app)?;
             tray::create(app)?;
+            language::refresh(app);
             updates::watch(app);
             board::keep_signed_in(app);
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 board::open(app);
-                installer::offer_removal(app, LANGUAGE);
+                installer::offer_removal(app, language::texts().language);
             }
             Ok(())
         })

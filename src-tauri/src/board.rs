@@ -18,7 +18,7 @@ use tauri::{
 };
 use url::Url;
 
-use crate::{account, config, error::AppError, open_url, updates, window};
+use crate::{account, config, error::AppError, language, open_url, updates, window};
 
 /// Label of the window.
 pub const LABEL: &str = "board";
@@ -278,6 +278,7 @@ fn react(app: &AppHandle, url: &Url) -> bool {
             thread::spawn(move || renew(&app, target));
         }
         Decision::Action(action) => match action.as_str() {
+            "language" => language::refresh(&app),
             "settings" => window::show_settings(&app),
             "update" => {
                 tauri::async_runtime::spawn(async move {

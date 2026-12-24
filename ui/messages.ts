@@ -220,8 +220,3 @@ export const messages: Record<Language, Texts> = {
     version: (version) => `Версия ${version}`,
   },
 };
-
-/** Tells whether the window has texts in a language. */
-export function isLanguage(value: unknown): value is Language {
-  return typeof value === "string" && Object.hasOwn(messages, value);
-}

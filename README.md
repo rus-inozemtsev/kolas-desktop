@@ -21,7 +21,7 @@ The small window writes a task down. Press `⌃⌥⌘K` in any app, write the ta
 | `?`, `⌘/` | List of keys                          |
 | `Esc`     | Close the settings or hide the window |
 
-The small window is in English, Belarusian or Russian, the same as the board. The settings change the global shortcut and the launch at login. The app remembers the size and the place of the windows.
+The app is in English, Belarusian or Russian: it takes the language of the account, then the choice on the board, then the language of the system. The settings change the global shortcut and the launch at login. The app remembers the size and the place of the windows.
 
 Closing a window does not quit the app: it stays in the Dock and in the menu bar, and the shortcut keeps working. To quit, use the menu.
 
