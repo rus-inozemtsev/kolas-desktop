@@ -293,6 +293,7 @@ async function addTask(): Promise<void> {
  *
  * - warns once if some changes have not been sent
  * - closes the board, ends the session and erases the data on this computer
+ * - keeps the data and shows an error if the session is not ended
  */
 async function signOut(): Promise<void> {
   if (workspace().getSnapshot().queue.length > 0 && !isWarned) {
@@ -301,7 +302,10 @@ async function signOut(): Promise<void> {
     return;
   }
   await invoke("close_board");
-  await endSession();
+  if (await endSession()) {
+    showMessage(texts.errors.failed, true);
+    return;
+  }
   localStorage.clear();
   await refreshState();
   showMessage(texts.signedOut);

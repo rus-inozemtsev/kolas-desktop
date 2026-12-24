@@ -104,10 +104,13 @@ fn forward(request: &Request<Vec<u8>>) -> Result<Response<Vec<u8>>, AppError> {
 /// - turns the missing connection and the missing sign-in into the statuses that the page knows
 fn call_service(request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
     let result = if request.uri().path() == SIGN_OUT_PATH {
-        ACCOUNT
-            .sign_out()
-            .map(|()| empty(StatusCode::NO_CONTENT))
-            .map_err(Into::into)
+        Ok(empty(match ACCOUNT.sign_out() {
+            Ok(()) => StatusCode::NO_CONTENT,
+            Err(error) => {
+                eprintln!("Failed to sign out: {error}");
+                StatusCode::INTERNAL_SERVER_ERROR
+            }
+        }))
     } else {
         forward(request)
     };
