@@ -218,3 +218,8 @@ footer .ui-button-primary {
 .setting + .setting {
   border-top: 1px solid var(--line);
 }
+
+/** The last visible row is cut, which shows that the list continues. */
+.list .ui-keys {
+  row-gap: 16px;
+}
