@@ -69,6 +69,7 @@ const autostart = find<HTMLInputElement>("autostart");
 const account = find("account");
 const toggleAccount = find<HTMLButtonElement>("toggle-account");
 const version = find("version");
+const docs = find<HTMLButtonElement>("open-docs");
 const checkUpdates = find<HTMLButtonElement>("check-updates");
 const keys = find("keys");
 const globalKey = find("global-key");
@@ -366,6 +367,11 @@ function openBoard(): void {
   void run(() => invoke("open_website", { teamId: team.value || null }));
 }
 
+/** Opens the documentation in the browser. */
+function openDocs(): void {
+  void run(() => invoke("open_docs"));
+}
+
 /** Selects the previous or the next team. */
 function moveTeam(step: number): void {
   const count = team.options.length;
@@ -452,6 +458,7 @@ shortcut.addEventListener("click", startRecording);
 shortcut.addEventListener("blur", stopRecording);
 autostart.addEventListener("change", () => void run(changeAutostart));
 toggleAccount.addEventListener("click", () => void run(switchAccount));
+docs.addEventListener("click", openDocs);
 checkUpdates.addEventListener("click", () => void run(reportUpdate));
 
 for (const button of document.querySelectorAll("[data-close]")) {

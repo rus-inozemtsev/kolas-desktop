@@ -2,21 +2,14 @@
 
 use tauri::{
     AppHandle, Manager, Wry, include_image,
-    menu::{MenuBuilder, MenuItem, MenuItemBuilder},
+    menu::{MenuBuilder, MenuItem},
     tray::TrayIconBuilder,
 };
 
-use crate::{shortcut, window};
+use crate::{menu::build_item, shortcut, window};
 
 /// Menu item that starts a task.
 struct TaskItem(MenuItem<Wry>);
-
-/// Builds a menu item that runs an action.
-fn build_item(app: &AppHandle, text: &str, action: fn(&AppHandle)) -> tauri::Result<MenuItem<Wry>> {
-    MenuItemBuilder::new(text)
-        .handler(move |item: &MenuItem<Wry>, _event| action(item.app_handle()))
-        .build(app)
-}
 
 /// Adds the app icon with its menu to the system menu bar.
 pub fn create(app: &AppHandle) -> tauri::Result<()> {

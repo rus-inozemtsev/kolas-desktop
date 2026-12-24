@@ -11,6 +11,7 @@ mod error;
 mod http;
 mod installer;
 mod keychain;
+mod menu;
 mod shortcut;
 mod tasks;
 mod tray;
@@ -80,6 +81,12 @@ fn open_website(team_id: Option<String>) -> Result<(), AppError> {
     open_url(url.as_str())
 }
 
+/// Opens the documentation.
+#[tauri::command(async)]
+fn open_docs() -> Result<(), AppError> {
+    open_url(config::DOCS_URL)
+}
+
 /// Returns the number of the new version if there is one.
 #[tauri::command]
 async fn find_update(app: AppHandle) -> Result<Option<String>, AppError> {
@@ -112,6 +119,7 @@ fn main() {
             sign_in,
             sign_out,
             open_website,
+            open_docs,
             find_update,
             install_update,
             window::get_state,
@@ -133,6 +141,7 @@ fn main() {
                 process::exit(0);
             }
             shortcut::start(app);
+            menu::create(app)?;
             tray::create(app)?;
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 window::show(app);

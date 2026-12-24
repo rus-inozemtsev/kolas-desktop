@@ -68,7 +68,7 @@ body {
 }
 
 #welcome .actions {
-  margin-top: 12px;
+  margin-top: 20px;
 }
 
 h1 {
@@ -161,8 +161,8 @@ footer p {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: var(--mark);
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
   font-size: 13px;
   font-weight: 700;
 }
@@ -237,7 +237,7 @@ button:disabled {
 }
 
 .link.accent {
-  color: var(--danger);
+  color: var(--foreground);
   font-weight: 600;
 }
 
@@ -275,6 +275,10 @@ footer .primary {
   align-items: center;
   justify-content: space-between;
   min-height: 46px;
+}
+
+.setting > .link {
+  margin-left: auto;
 }
 
 .setting + .setting {
