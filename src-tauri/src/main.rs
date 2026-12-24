@@ -5,6 +5,7 @@
 //! @see https://ss64.com/mac/open.html
 
 mod account;
+mod board;
 mod callback;
 mod config;
 mod error;
@@ -20,7 +21,7 @@ mod window;
 
 use std::process::{self, Command};
 
-use tauri::{AppHandle, RunEvent, WindowEvent, generate_handler};
+use tauri::{AppHandle, Manager, RunEvent, WindowEvent, generate_handler};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_window_state::StateFlags;
 
@@ -57,28 +58,30 @@ fn create_task(team_id: String, title: String) -> Result<u32, AppError> {
     tasks::create(&team_id, &title)
 }
 
-/// Signs the user in through the browser and returns to the window.
+/// Signs the user in through the browser and shows the board.
 #[tauri::command(async)]
 fn sign_in(app: AppHandle) -> Result<(), AppError> {
     account::sign_in(open_url)?;
-    window::show(&app);
+    open_board(app);
     Ok(())
 }
 
 /// Signs the user out.
 #[tauri::command(async)]
-fn sign_out() -> Result<(), AppError> {
+fn sign_out(app: AppHandle) -> Result<(), AppError> {
+    board::close(&app);
     account::sign_out()
 }
 
-/// Opens the website, on the board of a team if it is given.
+/// Hides the small window and shows the board.
 #[tauri::command(async)]
-fn open_website(team_id: Option<String>) -> Result<(), AppError> {
-    let mut url = url::Url::parse(config::KOLAS_URL).map_err(AppError::other)?;
-    if let Some(id) = team_id {
-        url.query_pairs_mut().append_pair("team", &id);
+fn open_board(app: AppHandle) {
+    if let Some(entry) = app.get_webview_window(window::LABEL)
+        && let Err(error) = entry.hide()
+    {
+        eprintln!("Failed to hide the window: {error}");
     }
-    open_url(url.as_str())
+    board::open(&app);
 }
 
 /// Opens the documentation.
@@ -118,7 +121,7 @@ fn main() {
             create_task,
             sign_in,
             sign_out,
-            open_website,
+            open_board,
             open_docs,
             find_update,
             install_update,
@@ -127,13 +130,18 @@ fn main() {
             window::set_launch_at_login,
             window::dismiss
         ])
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 if let Err(error) = window.hide() {
                     eprintln!("Failed to hide the window: {error}");
                 }
             }
+            WindowEvent::Focused(true) => updates::refresh(window.app_handle()),
+            WindowEvent::Resized(_) if window.label() == board::LABEL => {
+                board::show_fullscreen(window.app_handle());
+            }
+            _ => {}
         })
         .setup(|app| {
             let app = app.handle();
@@ -143,8 +151,10 @@ fn main() {
             shortcut::start(app);
             menu::create(app)?;
             tray::create(app)?;
+            updates::watch(app);
+            board::keep_signed_in(app);
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
-                window::show(app);
+                board::open(app);
                 installer::offer_removal(app, LANGUAGE);
             }
             Ok(())
@@ -153,7 +163,7 @@ fn main() {
         .expect("error while building tauri application")
         .run(|app, event| {
             if let RunEvent::Reopen { .. } = event {
-                window::show(app);
+                board::open(app);
             }
         });
 }

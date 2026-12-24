@@ -2,19 +2,36 @@
 //! @see https://v2.tauri.app/develop/calling-frontend/
 //! @see https://v2.tauri.app/plugin/autostart/
 //! @see https://v2.tauri.app/plugin/global-shortcut/
+//! @see https://developer.apple.com/documentation/appkit/nsworkspace/frontmostapplication
 
+use std::sync::{
+    Mutex, PoisonError,
+    atomic::{AtomicBool, Ordering},
+};
+
+use objc2::rc::Retained;
+use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
-use crate::{account, error::AppError, shortcut};
+use crate::{account, board, error::AppError, shortcut, updates};
 
-/// Label of the window.
-const LABEL: &str = "main";
+/// Label of the small window with the entry field and the settings.
+pub const LABEL: &str = "main";
 
 /// Event that asks the window to run an action.
 const ACTION_EVENT: &str = "action";
+
+/// Event that tells the window which new version of the app is available.
+const UPDATE_EVENT: &str = "update";
+
+/// Identifier of the process of the app that was active before the shortcut.
+static PREVIOUS_APP: Mutex<Option<i32>> = Mutex::new(None);
+
+/// Whether a window of this app was active before the entry field appeared.
+static WAS_ACTIVE: AtomicBool = AtomicBool::new(false);
 
 /// State of the app that the window shows.
 #[derive(Serialize)]
@@ -25,13 +42,12 @@ pub struct State {
     is_signed_in: bool,
     is_launched_at_login: bool,
     version: String,
+    /// Number of the new version if there is one.
+    update: Option<String>,
 }
 
-/// Shows the window over the other apps and gives it the focus.
-pub fn show(app: &AppHandle) {
-    let Some(window) = app.get_webview_window(LABEL) else {
-        return;
-    };
+/// Shows a window over the other apps and gives it the focus.
+pub fn focus(app: &AppHandle, window: &WebviewWindow) {
     let result = app
         .show()
         .and_then(|_| window.unminimize())
@@ -42,16 +58,65 @@ pub fn show(app: &AppHandle) {
     }
 }
 
+/// Shows the small window.
+pub fn show(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window(LABEL) {
+        focus(app, &window);
+    }
+}
+
+/// Sends the number of the available version to the small window.
+pub fn show_update(app: &AppHandle) {
+    if let Err(error) = app.emit_to(LABEL, UPDATE_EVENT, updates::available()) {
+        eprintln!("Failed to show the new version: {error}");
+    }
+}
+
+/// Tells whether a window of this app has the focus.
+fn is_active(app: &AppHandle) -> bool {
+    app.webview_windows()
+        .values()
+        .any(|window| window.is_focused().unwrap_or(false))
+}
+
+/// Remembers the active app, so that it gets the focus back after the task is written.
+fn remember_active(app: &AppHandle) {
+    let is_own = is_active(app);
+    let entry_is_open = app
+        .get_webview_window(LABEL)
+        .is_some_and(|window| window.is_visible().unwrap_or(false));
+    if is_own && entry_is_open {
+        return;
+    }
+    WAS_ACTIVE.store(is_own, Ordering::Relaxed);
+    let previous = NSWorkspace::sharedWorkspace().frontmostApplication();
+    *PREVIOUS_APP.lock().unwrap_or_else(PoisonError::into_inner) =
+        previous.map(|previous| previous.processIdentifier());
+}
+
+/// Gives the focus back to the app that was active before the shortcut.
+fn return_focus() {
+    let previous: Option<Retained<NSRunningApplication>> = PREVIOUS_APP
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take()
+        .and_then(NSRunningApplication::runningApplicationWithProcessIdentifier);
+    if let Some(previous) = previous {
+        previous.activateWithOptions(NSApplicationActivationOptions::empty());
+    }
+}
+
 /// Shows the window and runs an action in it.
 fn request(app: &AppHandle, action: &str) {
     show(app);
-    if let Err(error) = app.emit(ACTION_EVENT, action) {
+    if let Err(error) = app.emit_to(LABEL, ACTION_EVENT, action) {
         eprintln!("Failed to run the action {action}: {error}");
     }
 }
 
 /// Shows the window with the cursor in the entry field.
 pub fn start_task(app: &AppHandle) {
+    remember_active(app);
     request(app, "task");
 }
 
@@ -74,6 +139,7 @@ pub fn get_state(app: AppHandle) -> State {
         is_signed_in: account::is_signed_in(),
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),
+        update: updates::available(),
     }
 }
 
@@ -95,8 +161,26 @@ pub fn set_launch_at_login(app: AppHandle, is_enabled: bool) -> Result<(), AppEr
     .map_err(AppError::other)
 }
 
-/// Hides the app and returns the focus to the previous one.
+/// Closes the small window and returns the focus.
+///
+/// - hides the whole app if the board is not visible
+/// - otherwise hides only the small window
+/// - returns the focus to the board, or to the app that was active before
 #[tauri::command]
 pub fn dismiss(app: AppHandle) -> tauri::Result<()> {
-    app.hide()
+    let board = app
+        .get_webview_window(board::LABEL)
+        .filter(|board| board.is_visible().unwrap_or(false));
+    let Some(board) = board else {
+        return app.hide();
+    };
+    if let Some(entry) = app.get_webview_window(LABEL) {
+        entry.hide()?;
+    }
+    if WAS_ACTIVE.swap(true, Ordering::Relaxed) {
+        board.set_focus()?;
+    } else {
+        return_focus();
+    }
+    Ok(())
 }

@@ -14,9 +14,6 @@ const TEAM_KEY = "team";
 /** Time during which the result stays visible before the app hides, in milliseconds. */
 const RESULT_DURATION = 900;
 
-/** Interval between checks for a new version, in milliseconds. */
-const UPDATE_INTERVAL = 6 * 60 * 60 * 1000;
-
 /** Team of the user. */
 interface Team {
   id: string;
@@ -36,6 +33,7 @@ interface AppState {
   isSignedIn: boolean;
   isLaunchedAtLogin: boolean;
   version: string;
+  update: string | null;
 }
 
 /** Finds an element of the page by its identifier. */
@@ -56,7 +54,9 @@ const teamKeys = find("team-keys");
 const initial = find("initial");
 const add = find<HTMLButtonElement>("add");
 const welcome = find("welcome");
-const createTeam = find<HTMLButtonElement>("create-team");
+const welcomeTitle = find("welcome-title");
+const welcomeText = find("welcome-text");
+const start = find<HTMLButtonElement>("start");
 const message = find("message");
 const welcomeMessage = find("welcome-message");
 const hint = find("hint");
@@ -92,7 +92,7 @@ function focusView(): void {
   } else if (!keys.hidden) {
     keys.querySelector("button")?.focus();
   } else {
-    (entry.hidden ? createTeam : title).focus();
+    (entry.hidden ? start : title).focus();
   }
 }
 
@@ -116,20 +116,42 @@ async function refreshState(): Promise<AppState> {
   autostart.checked = state.isLaunchedAtLogin;
   account.textContent = state.isSignedIn
     ? "You are signed in"
-    : "Sign in to add tasks";
+    : "You are signed out";
   toggleAccount.textContent = state.isSignedIn ? "Sign out" : "Sign in";
   version.textContent = `Version ${state.version}`;
+  showUpdate(state.update);
   return state;
 }
 
-/** Shows the form without teams and tells when the sign-in is needed. */
+/** Shows the form, or the offer to sign in or to create a team instead of it. */
+function showForm(isReady: boolean): void {
+  const isChanged = entry.hidden === isReady;
+  welcomeTitle.textContent = isSignedIn
+    ? "Create your first team"
+    : "Sign in to Kolas";
+  welcomeText.textContent = isSignedIn
+    ? "A team is a shared board with tasks and files. You can start alone."
+    : "The browser is needed only for the sign-in. Your board opens here.";
+  start.textContent = isSignedIn ? "Create a team" : "Sign in";
+  welcome.hidden = isReady;
+  entry.hidden = !isReady;
+  if (!home.hidden && isChanged) {
+    focusView();
+  }
+}
+
+/** Forgets the teams and offers to sign in. */
 function showSignedOut(): void {
   isSignedIn = false;
   team.replaceChildren();
   teamField.hidden = true;
-  welcome.hidden = true;
-  entry.hidden = false;
-  showMessage("The first task asks you to sign in in the browser");
+  showForm(false);
+}
+
+/** Shows the button that installs a new version, or hides it. */
+function showUpdate(found: string | null): void {
+  updateLabel.textContent = `Update to ${found}`;
+  update.hidden = found === null;
 }
 
 /** Runs an action and shows its error. */
@@ -169,15 +191,10 @@ async function loadTeams(): Promise<void> {
   showInitial();
   teamKeys.hidden = teams.length < 2;
   teamField.hidden = teams.length === 0;
-  const isFormHidden = entry.hidden;
-  welcome.hidden = teams.length > 0;
-  entry.hidden = teams.length === 0;
-  if (!home.hidden && isFormHidden !== entry.hidden) {
-    focusView();
-  }
+  showForm(teams.length > 0);
 }
 
-/** Signs the user in through the browser and loads the teams. */
+/** Signs the user in through the browser, after which the board opens, and loads the teams. */
 async function signIn(): Promise<void> {
   showMessage("Finish the sign-in in the browser");
   await invoke("sign_in");
@@ -185,25 +202,13 @@ async function signIn(): Promise<void> {
   await loadTeams();
 }
 
-/**
- * Prepares the team for a new task and tells whether it is known.
- *
- * - loads the teams, after a sign-in if the user is signed out
- * - asks to choose a team if there are several and none was used before
- */
+/** Loads the teams if they are not known yet and tells whether one of them is selected. */
 async function prepareTeam(): Promise<boolean> {
-  if (team.value) {
-    return true;
-  }
-  try {
+  if (!team.value) {
     await loadTeams();
-  } catch (cause) {
-    if (!(cause as CommandError).isSignedOut) {
-      throw cause;
-    }
-    await signIn();
   }
   if (team.options.length > 1 && !localStorage.getItem(TEAM_KEY)) {
+    localStorage.setItem(TEAM_KEY, team.value);
     showMessage("Choose the team and add the task");
     return false;
   }
@@ -251,7 +256,6 @@ async function switchAccount(): Promise<void> {
       showMessage("Signed out");
     } else {
       await signIn();
-      showMessage("Signed in");
     }
   } finally {
     toggleAccount.disabled = false;
@@ -268,29 +272,12 @@ async function changeAutostart(): Promise<void> {
   }
 }
 
-/** Looks for a new version, shows the button that installs it and returns its number. */
-async function findUpdate(): Promise<string | null> {
-  const found = await invoke<string | null>("find_update");
-  updateLabel.textContent = `Update to ${found}`;
-  update.hidden = found === null;
-  return found;
-}
-
-/** Looks for a new version without messages. */
-async function findUpdateSilently(): Promise<void> {
-  try {
-    await findUpdate();
-  } catch (error) {
-    console.error(error);
-  }
-}
-
 /** Looks for a new version and shows the result. */
 async function reportUpdate(): Promise<void> {
   checkUpdates.disabled = true;
   showMessage("Looking for a new version…");
   try {
-    const found = await findUpdate();
+    const found = await invoke<string | null>("find_update");
     showMessage(
       found
         ? `Version ${found} is available, ⌘U installs it`
@@ -362,9 +349,18 @@ async function recordShortcut(event: KeyboardEvent): Promise<void> {
   stopRecording();
 }
 
-/** Opens the board of the selected team in the browser. */
+/** Opens the window with the board. */
 function openBoard(): void {
-  void run(() => invoke("open_website", { teamId: team.value || null }));
+  void run(() => invoke("open_board"));
+}
+
+/** Opens the sign-in, or the board with the form of a new team. */
+function openStart(): void {
+  if (isSignedIn) {
+    openBoard();
+  } else {
+    void run(signIn);
+  }
 }
 
 /** Opens the documentation in the browser. */
@@ -449,7 +445,7 @@ entry.addEventListener("submit", (event) => {
 });
 
 team.addEventListener("change", showInitial);
-createTeam.addEventListener("click", openBoard);
+start.addEventListener("click", openStart);
 find("open").addEventListener("click", openBoard);
 find("open-settings").addEventListener("click", () => showView(settings));
 find("open-keys").addEventListener("click", () => showView(keys));
@@ -473,7 +469,7 @@ window.addEventListener("focus", () => {
   delete document.documentElement.dataset.window;
   if (!home.hidden) {
     focusView();
-    if (isSignedIn && !add.disabled) {
+    if (!add.disabled) {
       void run(loadTeams);
     }
   }
@@ -501,7 +497,6 @@ const ACTIONS: Record<string, () => void> = {
 
 void listen<string>("action", ({ payload }) => ACTIONS[payload]?.());
 
-void findUpdateSilently();
-setInterval(findUpdateSilently, UPDATE_INTERVAL);
+void listen<string | null>("update", ({ payload }) => showUpdate(payload));
 void refreshState();
 void run(loadTeams);

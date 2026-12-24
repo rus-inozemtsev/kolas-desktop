@@ -6,7 +6,10 @@ use tauri::{
     menu::{HELP_SUBMENU_ID, Menu, MenuItem, MenuItemBuilder},
 };
 
-use crate::{config, open_url};
+use crate::{config, open_url, window};
+
+/// Position of the settings in the menu with the name of the app.
+const SETTINGS_POSITION: usize = 2;
 
 /// Builds a menu item that runs an action.
 pub fn build_item(
@@ -29,9 +32,19 @@ fn open_docs(_app: &AppHandle) {
 /// Creates the menu of the app.
 ///
 /// - takes the standard menu of the system
+/// - adds the settings to the submenu with the name of the app
 /// - adds the documentation to the "Help" submenu
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::default(app)?;
+    if let Some(main) = menu
+        .items()?
+        .first()
+        .and_then(|item| item.as_submenu().cloned())
+    {
+        let settings = build_item(app, "Settings…", window::show_settings)?;
+        settings.set_accelerator(Some("Command+Comma"))?;
+        main.insert(&settings, SETTINGS_POSITION)?;
+    }
     if let Some(help) = menu
         .get(HELP_SUBMENU_ID)
         .and_then(|item| item.as_submenu().cloned())

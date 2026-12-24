@@ -6,7 +6,7 @@ use tauri::{
     tray::TrayIconBuilder,
 };
 
-use crate::{menu::build_item, shortcut, window};
+use crate::{board, menu::build_item, shortcut, window};
 
 /// Menu item that starts a task.
 struct TaskItem(MenuItem<Wry>);
@@ -16,7 +16,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let task = build_item(app, "New Task", window::start_task)?;
     let menu = MenuBuilder::new(app)
         .item(&task)
-        .item(&build_item(app, "Open Kolas", window::show)?)
+        .item(&build_item(app, "Open Kolas", board::open)?)
         .separator()
         .item(&build_item(app, "Settings…", window::show_settings)?)
         .item(&build_item(

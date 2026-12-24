@@ -1,7 +1,7 @@
 [package]
 name = "kolas"
-version = "0.3.2"
-description = "Writes tasks to Kolas with a global shortcut"
+version = "0.4.0"
+description = "Task manager Kolas for Mac"
 license = "Apache-2.0"
 edition = "2024"
 
@@ -27,6 +27,7 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
   "NSResponder",
   "NSRunningApplication",
   "NSView",
+  "NSWorkspace",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
   "std",

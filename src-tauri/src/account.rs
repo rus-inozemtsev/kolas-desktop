@@ -7,7 +7,7 @@ use std::{
         Mutex, MutexGuard, PoisonError,
         atomic::{AtomicUsize, Ordering},
     },
-    time::{Duration, Instant},
+    time::{Duration, SystemTime},
 };
 
 use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
@@ -27,12 +27,12 @@ use crate::{
 const SCOPE: &str = "openid profile email offline_access";
 
 /// Time before the expiration at which an access token is replaced.
-const EXPIRY_MARGIN: Duration = Duration::from_secs(60);
+const EXPIRY_MARGIN: Duration = Duration::from_secs(120);
 
 /// Access token with the time of its replacement.
 struct AccessToken {
     value: String,
-    replace_at: Instant,
+    replace_at: SystemTime,
 }
 
 /// Current access token. The lock also prevents parallel use of the refresh token.
@@ -85,7 +85,7 @@ fn accept_tokens(access: &mut Option<AccessToken>, tokens: Tokens) -> Result<Str
     let lifetime = Duration::from_secs(tokens.expires_in).saturating_sub(EXPIRY_MARGIN);
     *access = Some(AccessToken {
         value: tokens.access_token.clone(),
-        replace_at: Instant::now() + lifetime,
+        replace_at: SystemTime::now() + lifetime,
     });
     Ok(tokens.access_token)
 }
@@ -98,7 +98,7 @@ fn accept_tokens(access: &mut Option<AccessToken>, tokens: Tokens) -> Result<Str
 pub fn access_token() -> Result<String, AppError> {
     let mut access = lock_access();
     if let Some(token) = access.as_ref()
-        && Instant::now() < token.replace_at
+        && SystemTime::now() < token.replace_at
     {
         return Ok(token.value.clone());
     }
