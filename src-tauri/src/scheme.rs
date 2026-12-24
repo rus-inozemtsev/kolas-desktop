@@ -1,5 +1,6 @@
 //! Own scheme of the app. It serves the pages from the app and passes the requests of the pages to the service.
 //!
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://docs.rs/tauri/latest/tauri/struct.Builder.html#method.register_asynchronous_uri_scheme_protocol
 //! @see https://docs.rs/tauri/latest/tauri/struct.AssetResolver.html
 //! @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy
@@ -12,7 +13,7 @@ use tauri::{
 };
 use url::Url;
 
-use crate::{account, api, error::AppError, http::convert_error, language};
+use crate::{account::ACCOUNT, api, error::AppError, language};
 
 /// Name of the scheme.
 pub const NAME: &str = "kolas";
@@ -93,8 +94,7 @@ fn forward(request: &Request<Vec<u8>>) -> Result<Response<Vec<u8>>, AppError> {
         .body_mut()
         .with_config()
         .limit(MAX_ANSWER)
-        .read_to_vec()
-        .map_err(convert_error)?;
+        .read_to_vec()?;
     builder.body(body).map_err(AppError::other)
 }
 
@@ -104,7 +104,10 @@ fn forward(request: &Request<Vec<u8>>) -> Result<Response<Vec<u8>>, AppError> {
 /// - turns the missing connection and the missing sign-in into the statuses that the page knows
 fn call_service(request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
     let result = if request.uri().path() == SIGN_OUT_PATH {
-        account::sign_out().map(|()| empty(StatusCode::NO_CONTENT))
+        ACCOUNT
+            .sign_out()
+            .map(|()| empty(StatusCode::NO_CONTENT))
+            .map_err(Into::into)
     } else {
         forward(request)
     };

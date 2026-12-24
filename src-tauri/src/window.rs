@@ -1,3 +1,4 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://v2.tauri.app/develop/calling-rust/
 //! @see https://v2.tauri.app/develop/calling-frontend/
 //! @see https://v2.tauri.app/plugin/autostart/
@@ -11,10 +12,10 @@ use std::sync::{
 
 use objc2::rc::Retained;
 use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
+use plotno_desktop::shortcuts;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
-use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 use crate::{account, board, error::AppError, language, shortcut};
 
@@ -129,8 +130,8 @@ pub fn show_settings(app: &AppHandle) {
 #[tauri::command(async)]
 pub fn get_state(app: AppHandle) -> State {
     State {
-        shortcut: shortcut::current_label(&app),
-        is_shortcut_active: app.global_shortcut().is_registered(shortcut::current(&app)),
+        shortcut: shortcuts::label(&app, shortcut::ID).unwrap_or_default(),
+        is_shortcut_active: shortcuts::is_registered(&app, shortcut::ID),
         is_signed_in: account::is_signed_in(),
         is_launched_at_login: app.autolaunch().is_enabled().unwrap_or(false),
         version: app.package_info().version.to_string(),

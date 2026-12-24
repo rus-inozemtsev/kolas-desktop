@@ -28,7 +28,7 @@ Closing a window does not quit the app: it stays in the Dock and in the menu bar
 
 When the app runs from the disk image, it offers to move itself to Applications. After that it offers to move the disk image to the Trash.
 
-The app signs the user in through the system browser with OAuth and PKCE. The refresh token is in the keychain.
+The app signs the user in through the system browser with OAuth and PKCE. The refresh token is in the keychain. The sign-in, the global shortcut and the installation come from [plotno-desktop](https://github.com/rus-inozemtsev/plotno-desktop), which all apps share.
 
 ## How it works
 
