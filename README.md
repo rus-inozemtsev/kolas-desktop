@@ -1,31 +1,35 @@
 # Kolas for Mac
 
-A small app that writes a task down in [Kolas](https://github.com/rus-inozemtsev/kolas) from anywhere. It is built with [Tauri](https://v2.tauri.app). Everything else is on the website: <https://kolas.plotno.by>.
+The app of the task manager [Kolas](https://github.com/rus-inozemtsev/kolas). It shows the board of the team in its own window and writes a task down from anywhere. It is built with [Tauri](https://v2.tauri.app). The same board is on the website: <https://kolas.plotno.by>.
 
 ## Use
 
-Press `⌃⌥⌘K` in any app, write the task, choose the team and press Return. The window disappears and the previous app gets the focus back. Escape hides the window at any time.
+The main window has everything that the website has: teams, the board, tasks, files, invitations and settings. The keys are the same, `?` shows them. The browser is needed only for the sign-in. Downloaded files go to the Downloads folder.
 
-| Key       | Action                                    |
-| --------- | ----------------------------------------- |
-| `⌃⌥⌘K`    | Open the window from any app              |
-| `↩`, `⌘↩` | Add the task                              |
-| `↑`, `↓`  | Choose the team                           |
-| `⌘N`      | Return to the entry field                 |
-| `⇧⌘O`     | Open the board of the team in the browser |
-| `⌘,`      | Settings                                  |
-| `⇧⌘L`     | Sign in or sign out                       |
-| `⌘U`      | Install the update                        |
-| `?`, `⌘/` | List of keys                              |
-| `Esc`     | Close the settings or hide the window     |
+The small window writes a task down. Press `⌃⌥⌘K` in any app, write the task, choose the team and press Return. The window disappears and the previous app gets the focus back. Escape hides the window at any time.
 
-The settings change the global shortcut and the launch at login. The app remembers the size and the place of the window.
+| Key       | Action in the small window            |
+| --------- | ------------------------------------- |
+| `⌃⌥⌘K`    | Open the window from any app          |
+| `↩`, `⌘↩` | Add the task                          |
+| `↑`, `↓`  | Choose the team                       |
+| `⌘N`      | Return to the entry field             |
+| `⇧⌘O`     | Open the board                        |
+| `⌘,`      | Settings                              |
+| `⇧⌘L`     | Sign in or sign out                   |
+| `⌘U`      | Install the update                    |
+| `?`, `⌘/` | List of keys                          |
+| `Esc`     | Close the settings or hide the window |
 
-Closing the window does not quit the app: it stays in the Dock and in the menu bar, and the shortcut keeps working. To quit, use the menu.
+The settings change the global shortcut and the launch at login. The app remembers the size and the place of the windows.
+
+Closing a window does not quit the app: it stays in the Dock and in the menu bar, and the shortcut keeps working. To quit, use the menu.
 
 When the app runs from the disk image, it offers to move itself to Applications. After that it offers to move the disk image to the Trash.
 
-The first task asks the user to sign in. The app does it through the system browser with OAuth and PKCE. The refresh token is in the keychain. When a new version is out, the window shows a button that installs it.
+The app signs the user in through the system browser with OAuth and PKCE. The refresh token is in the keychain. The app looks for a new version every hour and when a window gets the focus, and then shows a button that installs it.
+
+The main window opens the website itself. The app gives it a short-lived access token in a cookie that the scripts of the page cannot read, and replaces the token before it expires. Pages outside the board open in the browser. The website can only drag and zoom the window: the commands of the app are closed to it.
 
 ## Development
 
