@@ -1,5 +1,7 @@
+//! @see https://github.com/rus-inozemtsev/plotno-desktop
 //! @see https://v2.tauri.app/learn/system-tray/
 
+use plotno_desktop::shortcuts;
 use tauri::{
     AppHandle, Wry, include_image,
     menu::{Menu, MenuBuilder},
@@ -15,7 +17,7 @@ const ID: &str = "main";
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let texts = language::texts();
     let task = build_item(app, texts.new_task, window::start_task)?;
-    task.set_accelerator(Some(shortcut::current(app).to_string()))?;
+    task.set_accelerator(shortcuts::accelerator(app, shortcut::ID))?;
     MenuBuilder::new(app)
         .item(&task)
         .item(&build_item(app, texts.open, board::open)?)
