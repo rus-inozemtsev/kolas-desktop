@@ -11,6 +11,7 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "Kolas",
         "url": "kolas://localhost/entry/index.html",
         "width": 560,

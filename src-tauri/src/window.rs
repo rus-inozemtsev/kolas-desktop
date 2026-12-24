@@ -3,6 +3,7 @@
 //! @see https://v2.tauri.app/develop/calling-frontend/
 //! @see https://v2.tauri.app/plugin/autostart/
 //! @see https://v2.tauri.app/plugin/global-shortcut/
+//! @see https://docs.rs/tauri/latest/tauri/webview/struct.WebviewWindowBuilder.html#method.from_config
 //! @see https://developer.apple.com/documentation/appkit/nsworkspace/frontmostapplication
 
 use std::sync::{
@@ -14,7 +15,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
 use plotno_desktop::shortcuts;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::{account, board, error::AppError, language, shortcut};
@@ -45,6 +46,16 @@ pub struct State {
     version: String,
     /// Language of the app.
     language: &'static str,
+}
+
+/// Creates the hidden small window from the settings of the app.
+///
+/// Call it when the data that the commands of the window read is ready.
+pub fn create(app: &AppHandle) -> tauri::Result<()> {
+    for config in &app.config().app.windows {
+        WebviewWindowBuilder::from_config(app, config)?.build()?;
+    }
+    Ok(())
 }
 
 /// Shows a window over the other apps and gives it the focus.

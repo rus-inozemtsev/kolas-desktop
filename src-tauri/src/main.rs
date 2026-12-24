@@ -133,6 +133,7 @@ fn main() {
             shortcuts::start(app, &shortcut::OPTIONS)?;
             menu::create(app)?;
             tray::create(app)?;
+            window::create(app)?;
             language::refresh(app);
             if !std::env::args().any(|argument| argument == LOGIN_ARGUMENT) {
                 board::open(app);
