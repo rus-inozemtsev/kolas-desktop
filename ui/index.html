@@ -4,34 +4,167 @@
     <meta charset="UTF-8" />
     <title>Kolas</title>
     <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
   </head>
   <body>
-    <form id="entry" hidden>
-      <input
-        id="title"
-        required
-        maxlength="500"
-        pattern=".*\S.*"
-        autocomplete="off"
-        placeholder="New task"
-        aria-label="New task"
-      />
-      <div class="row">
-        <select id="team" aria-label="Team"></select>
-        <button type="submit">Add</button>
+    <header class="window-header" data-tauri-drag-region>
+      <span class="window-name" data-tauri-drag-region>Kolas</span>
+      <button
+        id="open-settings"
+        type="button"
+        class="link"
+        aria-keyshortcuts="Meta+Comma"
+      >
+        Settings <kbd aria-hidden="true">⌘,</kbd>
+      </button>
+    </header>
+    <main id="home" class="view">
+      <form id="entry">
+        <input
+          id="title"
+          required
+          maxlength="500"
+          pattern=".*\S.*"
+          autocomplete="off"
+          placeholder="What needs to be done?"
+          aria-label="New task"
+          autofocus
+        />
+        <div class="actions">
+          <span id="team-field" hidden>
+            <span id="initial" aria-hidden="true"></span>
+            <select id="team" aria-label="Team"></select>
+            <kbd id="team-keys" aria-hidden="true">↑↓</kbd>
+          </span>
+          <p id="message" role="status"></p>
+          <button id="add" type="submit" class="primary">
+            Add <kbd aria-hidden="true">↩</kbd>
+          </button>
+        </div>
+      </form>
+      <section id="welcome" hidden>
+        <h1>Create your first team</h1>
+        <p>
+          Teams are created on the website. After that you can write tasks down
+          here.
+        </p>
+        <div class="actions">
+          <button id="create-team" type="button" class="primary">
+            Open the website
+          </button>
+          <p id="welcome-message" role="status"></p>
+        </div>
+      </section>
+      <footer>
+        <span id="hint"></span>
+        <button
+          id="update"
+          type="button"
+          class="link accent"
+          aria-keyshortcuts="Meta+U"
+          hidden
+        >
+          <span id="update-label"></span> <kbd aria-hidden="true">⌘U</kbd>
+        </button>
+        <button
+          id="open"
+          type="button"
+          class="link"
+          aria-keyshortcuts="Meta+Shift+O"
+        >
+          Open the board <kbd aria-hidden="true">⇧⌘O</kbd>
+        </button>
+      </footer>
+    </main>
+    <section id="settings" class="view" aria-label="Settings" hidden>
+      <div class="list">
+        <div class="setting">
+          <span>New task from any window</span>
+          <button id="shortcut" type="button" class="secondary"></button>
+        </div>
+        <label class="setting">
+          <span>Launch at login</span>
+          <input id="autostart" type="checkbox" />
+        </label>
+        <div class="setting">
+          <span id="account"></span>
+          <button
+            id="toggle-account"
+            type="button"
+            class="secondary"
+            aria-keyshortcuts="Meta+Shift+L"
+          ></button>
+        </div>
+        <div class="setting">
+          <span id="version"></span>
+          <button id="check-updates" type="button" class="secondary">
+            Check for updates
+          </button>
+        </div>
       </div>
-    </form>
-    <section id="welcome" hidden>
-      <h1 id="welcome-text"></h1>
-      <button id="welcome-action" type="button"></button>
+      <footer>
+        <button type="button" class="primary" data-close>
+          Done <kbd aria-hidden="true">Esc</kbd>
+        </button>
+        <p id="settings-message" role="status"></p>
+        <button
+          id="open-keys"
+          type="button"
+          class="link"
+          aria-keyshortcuts="Meta+Slash"
+        >
+          Keys <kbd aria-hidden="true">⌘/</kbd>
+        </button>
+      </footer>
     </section>
-    <p id="message" role="status"></p>
-    <footer>
-      <span id="hint"></span>
-      <button id="update" type="button" class="link" hidden>Update ⌘U</button>
-      <button id="open" type="button" class="link">Open Kolas ⌘O</button>
-      <button id="sign-out" type="button" class="link" hidden>Sign out</button>
-    </footer>
-    <script type="module" src="./main.ts"></script>
+    <section id="keys" class="view" aria-label="Keys" hidden>
+      <dl class="list">
+        <div>
+          <dt>New task</dt>
+          <dd><kbd>⌘N</kbd></dd>
+        </div>
+        <div>
+          <dt>From any window</dt>
+          <dd><kbd id="global-key"></kbd></dd>
+        </div>
+        <div>
+          <dt>Add the task</dt>
+          <dd><kbd>↩</kbd> <kbd>⌘↩</kbd></dd>
+        </div>
+        <div>
+          <dt>Choose the team</dt>
+          <dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
+        </div>
+        <div>
+          <dt>Open the board</dt>
+          <dd><kbd>⇧⌘O</kbd></dd>
+        </div>
+        <div>
+          <dt>Settings</dt>
+          <dd><kbd>⌘,</kbd></dd>
+        </div>
+        <div>
+          <dt>Sign in or sign out</dt>
+          <dd><kbd>⇧⌘L</kbd></dd>
+        </div>
+        <div>
+          <dt>Install an update</dt>
+          <dd><kbd>⌘U</kbd></dd>
+        </div>
+        <div>
+          <dt>Close or hide</dt>
+          <dd><kbd>Esc</kbd></dd>
+        </div>
+        <div>
+          <dt>Keys</dt>
+          <dd><kbd>?</kbd> <kbd>⌘/</kbd></dd>
+        </div>
+      </dl>
+      <footer>
+        <button type="button" class="primary" data-close>
+          Done <kbd aria-hidden="true">Esc</kbd>
+        </button>
+      </footer>
+    </section>
   </body>
 </html>

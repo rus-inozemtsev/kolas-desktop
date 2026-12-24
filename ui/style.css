@@ -1,14 +1,15 @@
 /**
- * @see https://fontsource.org/fonts/manrope
+ * @see https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face
+ * @see https://developer.mozilla.org/en-US/docs/Web/CSS/appearance
+ * @see https://v2.tauri.app/learn/window-customization/
  */
-@import "@fontsource-variable/manrope";
+@import "./plotno.css";
 
-:root {
-  --background: #fff7ed;
-  --foreground: #0a0a0a;
-  --muted: #525252;
-  --line: #fed7aa;
-  --danger: #b91c1c;
+@font-face {
+  font-family: Commissioner;
+  src: url("./fonts/commissioner.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: oblique 0deg 12deg;
 }
 
 * {
@@ -20,122 +21,288 @@
   display: none !important;
 }
 
+:root {
+  background: var(--background);
+  color: var(--foreground);
+}
+
 body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   height: 100vh;
-  padding: 24px;
   overflow: hidden;
-  background: var(--background);
-  color: var(--foreground);
-  font:
-    16px/1.4 "Manrope Variable",
-    system-ui,
-    sans-serif;
-  user-select: none;
+  font: 14px/1.4 var(--font-main);
   cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-form,
-section {
+:root[data-fullscreen] .window-header {
+  padding-left: 16px;
+}
+
+#open-settings {
+  margin-right: -8px;
+  margin-left: auto;
+}
+
+.view {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
+  min-height: 0;
 }
 
-section {
-  align-items: flex-start;
+#entry,
+#welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 16px 16px;
+}
+
+#welcome {
+  justify-content: center;
+  gap: 4px;
+}
+
+#welcome .actions {
+  margin-top: 12px;
 }
 
 h1 {
   font-size: 20px;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p {
+  color: var(--muted);
+}
+
+p.error {
+  color: var(--danger);
 }
 
 input,
 select,
-button {
+button,
+kbd {
   font: inherit;
   color: inherit;
 }
 
-input,
-select {
+#title {
+  flex: 1;
+  width: 100%;
   min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 0;
+  border: 0;
   outline: none;
-  background: #fff;
+  background: none;
+  font-size: 22px;
 }
 
-input {
-  font-size: 20px;
+#title::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
 }
 
-input:focus-visible,
-select:focus-visible {
-  border-color: var(--foreground);
-}
-
-.row {
+.actions {
   display: flex;
   gap: 12px;
+  align-items: center;
 }
 
-.row select {
+.actions p,
+footer p {
   flex: 1;
+  min-width: 0;
+}
+
+#team-field {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 240px;
+}
+
+#team {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 44px 0 40px;
+  overflow: hidden;
+  border: 1px solid var(--field);
+  border-radius: var(--control-radius);
+  outline: none;
+  background: var(--surface);
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+#team-field > :not(select) {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#team-keys {
+  right: 9px;
+}
+
+#initial {
+  left: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--mark);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+kbd {
+  padding: 1px 5px;
+  border: 1px solid rgb(from currentcolor r g b / 25%);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: 0.7;
 }
 
 button {
-  padding: 10px 18px;
+  flex: none;
   border: 0;
-  border-radius: 10px;
-  background: var(--foreground);
-  color: var(--background);
-  font-weight: 600;
+  outline: none;
+  white-space: nowrap;
 }
 
-button:focus-visible {
-  outline: 3px solid rgb(10 10 10 / 30%);
+:is(button, select, #autostart):focus-visible {
+  outline: 3px solid rgb(from var(--foreground) r g b / 30%);
+  outline-offset: 1px;
 }
 
 button:disabled {
   opacity: 0.5;
 }
 
-#message {
-  min-height: 22px;
-  font-size: 14px;
+.primary,
+.secondary {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: var(--control-radius);
 }
 
-#message.error {
-  color: var(--danger);
+.primary {
+  height: var(--control-height);
+  padding: 0 14px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
 }
 
-footer {
-  white-space: nowrap;
-  display: flex;
-  gap: 18px;
-  margin-top: auto;
+.primary:hover {
+  background: rgb(from var(--foreground) r g b / 80%);
+}
+
+.secondary {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--field);
+  background: var(--surface);
+}
+
+.secondary:hover {
+  background: var(--hover);
+}
+
+.link {
+  padding: 5px 8px;
+  border-radius: var(--control-radius);
+  background: none;
   color: var(--muted);
   font-size: 13px;
 }
 
-footer span {
+.link:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+
+.link.accent {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+footer {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 8px 6px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer .primary {
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+#hint {
   margin-right: auto;
 }
 
-.link {
-  padding: 0;
-  border-radius: 2px;
-  background: none;
-  color: inherit;
-  font-weight: 400;
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px;
+  overflow-y: auto;
 }
 
-.link:hover {
-  color: var(--foreground);
+.setting {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+
+#autostart {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--foreground);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  align-content: start;
+}
+
+dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  border-bottom: 1px solid var(--line);
+}
+
+dl kbd {
+  background: var(--surface);
+  opacity: 1;
 }

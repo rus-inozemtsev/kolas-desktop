@@ -6,17 +6,24 @@ A small app that writes a task down in [Kolas](https://github.com/rus-inozemtsev
 
 Press `⌃⌥⌘K` in any app, write the task, choose the team and press Return. The window disappears and the previous app gets the focus back. Escape hides the window at any time.
 
-| Key      | Action                                |
-| -------- | ------------------------------------- |
-| `↑` `↓`  | Choose the team                       |
-| `Return` | Add the task, or sign in              |
-| `⌘O`     | Open the board of the team in browser |
-| `⌘U`     | Install the update                    |
-| `Esc`    | Hide the window                       |
+| Key       | Action                                    |
+| --------- | ----------------------------------------- |
+| `⌃⌥⌘K`    | Open the window from any app              |
+| `↩`, `⌘↩` | Add the task                              |
+| `↑`, `↓`  | Choose the team                           |
+| `⌘N`      | Return to the entry field                 |
+| `⇧⌘O`     | Open the board of the team in the browser |
+| `⌘,`      | Settings                                  |
+| `⇧⌘L`     | Sign in or sign out                       |
+| `⌘U`      | Install the update                        |
+| `?`, `⌘/` | List of keys                              |
+| `Esc`     | Close the settings or hide the window     |
+
+The settings change the global shortcut and the launch at login. The app remembers the size and the place of the window.
 
 Closing the window does not quit the app: it stays in the Dock and in the menu bar, and the shortcut keeps working. To quit, use the menu.
 
-The app signs in through the system browser with OAuth and PKCE. The refresh token is in the keychain. When a new version is out, the Update button appears in the window.
+The first task asks the user to sign in. The app does it through the system browser with OAuth and PKCE. The refresh token is in the keychain. When a new version is out, the window shows a button that installs it.
 
 ## Development
 

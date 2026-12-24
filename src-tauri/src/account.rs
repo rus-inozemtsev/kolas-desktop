@@ -119,6 +119,11 @@ pub fn expire_access_token() {
     *lock_access() = None;
 }
 
+/// Tells whether this computer has a refresh token.
+pub fn is_signed_in() -> bool {
+    matches!(keychain::load(), Ok(Some(_)))
+}
+
 /// Signs the user in through the browser.
 ///
 /// - cancels the previous attempt

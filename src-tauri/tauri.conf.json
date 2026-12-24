@@ -12,18 +12,22 @@
     "windows": [
       {
         "title": "Kolas",
-        "width": 520,
-        "height": 250,
-        "resizable": false,
-        "maximizable": false,
-        "fullscreen": false,
+        "width": 560,
+        "height": 296,
+        "minWidth": 520,
+        "minHeight": 296,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 16, "y": 24 },
+        "theme": "Light",
         "center": true,
+        "visible": false,
         "visibleOnAllWorkspaces": true,
         "backgroundColor": "#fff7ed"
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {

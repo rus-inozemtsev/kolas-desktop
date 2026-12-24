@@ -5,12 +5,19 @@
  * - converts both pictures to the formats that Tauri needs
  *
  * @see https://v2.tauri.app/develop/icons/
+ * @see https://tailwindcss.com/docs/colors
  * @see https://bun.sh/docs/runtime/shell
  * @see https://bun.sh/docs/runtime/file-io
  */
 import { $ } from "bun";
 
 const ICONS_DIR = "src-tauri/icons";
+
+/** Background of the app icon, amber-400 of the Tailwind palette. */
+const BACKGROUND = "#ffb900";
+
+/** Colour of the crosses of the app icon, red-800 of the Tailwind palette. */
+const MARK = "#9f0712";
 
 /** Rows of the app icon: "X" is a cross, "." is an empty cell. */
 const APP_ROWS = [
@@ -58,7 +65,7 @@ function drawRows(rows: string[], { left, top, step, size }: Stitch): string {
 }
 
 const appPath = drawRows(APP_ROWS, { left: 188, top: 188, step: 75, size: 48 });
-const appIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="#fff7ed"/><path d="${appPath}" stroke="#b3261e" stroke-width="22" stroke-linecap="round" fill="none"/></svg>`;
+const appIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="${BACKGROUND}"/><path d="${appPath}" stroke="${MARK}" stroke-width="22" stroke-linecap="round" fill="none"/></svg>`;
 
 const trayPath = drawRows(TRAY_ROWS, { left: 2, top: 2, step: 6, size: 4 });
 const trayIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><path d="${trayPath}" stroke="#000" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
