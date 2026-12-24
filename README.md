@@ -66,4 +66,4 @@ The release uses the Developer ID certificate in the login keychain and the vari
 
 ## License
 
-[PolyForm Strict License 1.0.0](LICENSE).
+[PolyForm Strict License 1.0.0](LICENSE) with [additional permissions](ADDITIONAL-PERMISSIONS.md).
