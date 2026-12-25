@@ -31,6 +31,9 @@ const LANGUAGE_PARAMETER: &str = "lang";
 /// Script that makes the page receive the news at once, as after the return of the connection.
 const EXCHANGE_SCRIPT: &str = "window.dispatchEvent(new Event('online'))";
 
+/// Script that opens the settings on the board.
+const SETTINGS_SCRIPT: &str = "window.dispatchEvent(new Event('kolas:settings'))";
+
 /// Colors of the window until the page appears.
 const LIGHT: Color = Color(255, 247, 237, 255);
 const DARK: Color = Color(10, 10, 10, 255);
@@ -202,6 +205,19 @@ pub fn reload(app: &AppHandle) {
 /// Makes the open board receive the news, for example after a sign-in.
 pub fn exchange(app: &AppHandle) {
     run_script(app, EXCHANGE_SCRIPT);
+}
+
+/// Shows the settings.
+///
+/// - opens them on the board if it has the focus
+/// - otherwise shows the small window with the settings of the app
+pub fn show_settings(app: &AppHandle) {
+    let is_focused = find(app).is_some_and(|board| board.is_focused().unwrap_or(false));
+    if is_focused {
+        run_script(app, SETTINGS_SCRIPT);
+    } else {
+        window::show_settings(app);
+    }
 }
 
 /// Shows the board and gives it the focus.

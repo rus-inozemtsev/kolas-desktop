@@ -9,7 +9,7 @@ use tauri::{
     },
 };
 
-use crate::{language, open_url, window};
+use crate::{board, language, open_url};
 
 /// Builds a menu item that runs an action.
 pub fn build_item(
@@ -32,7 +32,7 @@ fn open_docs(_app: &AppHandle) {
 /// Creates the menu of the app in the current language and replaces the previous one.
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let texts = language::texts();
-    let settings = build_item(app, texts.settings, window::show_settings)?;
+    let settings = build_item(app, texts.settings, board::show_settings)?;
     settings.set_accelerator(Some("Command+Comma"))?;
     let main = SubmenuBuilder::new(app, "Kolas")
         .about_with_text(texts.about, None)
