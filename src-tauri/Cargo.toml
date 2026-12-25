@@ -1,6 +1,6 @@
 [package]
 name = "kolas"
-version = "0.5.2"
+version = "0.6.0"
 description = "Task manager Kolas for Mac"
 license = "LicenseRef-PolyForm-Strict-1.0.0-with-additional-permissions"
 edition = "2024"
