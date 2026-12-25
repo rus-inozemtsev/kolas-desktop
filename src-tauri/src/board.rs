@@ -23,7 +23,7 @@ pub const LABEL: &str = "board";
 const ACTION_PATH: &str = "/app/desktop/";
 
 /// Parts of the board that only the website has.
-const WEBSITE_PATHS: [&str; 3] = ["/app/account", "/app/invite", "/app/start"];
+const WEBSITE_PATHS: [&str; 2] = ["/app/account", "/app/invite"];
 
 /// Name of the parameter with the language that the user chose on the board.
 const LANGUAGE_PARAMETER: &str = "lang";
