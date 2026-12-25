@@ -15,7 +15,7 @@ The small window writes a task down. Press `⌃⌥⌘K` in any app, write the ta
 | `↑`, `↓`  | Choose the team                       |
 | `⌘N`      | Return to the entry field             |
 | `⇧⌘O`     | Open the board                        |
-| `⌘,`      | Settings                              |
+| `⌘,`      | Settings, also on the board           |
 | `⇧⌘L`     | Sign in or sign out                   |
 | `⌘U`      | Install the update                    |
 | `⌥⌘U`     | Hide the message about the update     |
