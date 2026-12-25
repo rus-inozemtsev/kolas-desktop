@@ -31,8 +31,11 @@ const LANGUAGE_PARAMETER: &str = "lang";
 /// Script that makes the page receive the news at once, as after the return of the connection.
 const EXCHANGE_SCRIPT: &str = "window.dispatchEvent(new Event('online'))";
 
-/// Script that opens the settings on the board.
-const SETTINGS_SCRIPT: &str = "window.dispatchEvent(new Event('kolas:settings'))";
+/// Script that opens the settings on the board, or the settings of the app if the page has none.
+const SETTINGS_SCRIPT: &str = "\
+    if (window.dispatchEvent(new Event('kolas:settings', { cancelable: true }))) {\
+        window.location.assign('/app/desktop/settings');\
+    }";
 
 /// Colors of the window until the page appears.
 const LIGHT: Color = Color(255, 247, 237, 255);
