@@ -1,5 +1,7 @@
 # Kolas for Mac
 
+**Status: alpha.**
+
 The app of the task manager [Kolas](https://github.com/rus-inozemtsev/kolas). It shows the board of the team in its own window, writes a task down from anywhere and works without a connection. It is built with [Tauri](https://v2.tauri.app). The same board is on the website: <https://kolas.plotno.by>.
 
 ## Use
